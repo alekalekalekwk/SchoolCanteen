@@ -1,14 +1,15 @@
 <?php
 
-use App\Livewire\Admin\ReportOverview;
-use App\Livewire\Admin\UserManagement;
 use App\Livewire\Admin\BoothManagement;
+use App\Livewire\Admin\ReportOverview;
 use App\Livewire\Admin\ScheduleManagement;
-use App\Livewire\Penjual\IncomingOrders;
-use App\Livewire\Penjual\StockManager;
+use App\Livewire\Admin\UserManagement;
+use App\Livewire\Kokurikuler\KokurikulerRecord;
 use App\Livewire\Pembeli\BoothList;
 use App\Livewire\Pembeli\MenuOrderForm;
 use App\Livewire\Pembeli\OrderHistory;
+use App\Livewire\Penjual\IncomingOrders;
+use App\Livewire\Penjual\StockManager;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome');
@@ -29,6 +30,10 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
 Route::middleware(['auth', 'role:penjual'])->group(function () {
     Route::get('/penjual/orders', IncomingOrders::class)->name('penjual.orders');
     Route::get('/penjual/stock', StockManager::class)->name('penjual.stock');
+});
+
+Route::middleware(['auth', 'role:kokurikuler'])->group(function () {
+    Route::get('/kokurikuler', KokurikulerRecord::class)->name('kokurikuler.record');
 });
 
 Route::view('profile', 'profile')

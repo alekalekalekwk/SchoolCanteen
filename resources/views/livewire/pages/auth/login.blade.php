@@ -18,6 +18,7 @@ new #[Layout('layouts.guest')] class extends Component
         $redirectTo = match ($user->role) {
             'penjual' => route('penjual.orders', absolute: false),
             'admin'   => route('admin.dashboard', absolute: false),
+            'kokurikuler' => route('kokurikuler.record', absolute: false),
             default   => route('dashboard', absolute: false),
         };
         $this->redirect($redirectTo, navigate: true);
@@ -26,41 +27,15 @@ new #[Layout('layouts.guest')] class extends Component
 
 <div class="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-white">
     {{-- Left column: Branding with solid brand-blue & clean inline SVG canteen illustrations --}}
-    <div class="relative min-h-[320px] lg:min-h-screen flex items-center justify-center p-8 lg:p-12 overflow-hidden bg-brand-blue">
-        {{-- SVG Decorative Line Art Kantin (Full Cover, Absolute, slice to prevent shrinkage on wide/mobile aspect ratio) --}}
-        <svg class="absolute inset-0 w-full h-full pointer-events-none"
-             viewBox="0 0 600 800"
-             preserveAspectRatio="xMidYMid slice"
-             fill="none"
-             xmlns="http://www.w3.org/2000/svg">
-            {{-- Piring & Sendok Garpu (Kanan Atas) --}}
-            <g stroke="#FBF3E4" stroke-opacity="0.2" stroke-width="2">
-                <circle cx="500" cy="140" r="70" />
-                <circle cx="500" cy="140" r="50" stroke-dasharray="6 6" />
-                <path d="M470 90 L530 190" stroke-linecap="round" />
-                <path d="M530 90 L470 190" stroke-linecap="round" />
-            </g>
-
-            {{-- Icon 1: Tabler Bowl-Chopsticks (Kiri Bawah) --}}
-            <g transform="translate(60, 600) scale(6.5)" stroke="#FBF3E4" stroke-opacity="0.22" stroke-width="0.38" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 11h16a1 1 0 0 1 1 1v.5c0 1.5 -2.517 5.573 -4 6.5v1a1 1 0 0 1 -1 1h-8a1 1 0 0 1 -1 -1v-1c-1.687 -1.054 -4 -5 -4 -6.5v-.5a1 1 0 0 1 1 -1" />
-                <path d="M19 7l-14 1" />
-                <path d="M19 2l-14 3" />
-            </g>
-
-            {{-- Icon 2: Tabler Salad (Kanan Bawah) --}}
-            <g transform="translate(440, 620) scale(6)" stroke="#FBF3E4" stroke-opacity="0.2" stroke-width="0.35" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 11h16a1 1 0 0 1 1 1v.5c0 1.5 -2.517 5.573 -4 6.5v1a1 1 0 0 1 -1 1h-8a1 1 0 0 1 -1 -1v-1c-1.687 -1.054 -4 -5 -4 -6.5v-.5a1 1 0 0 1 1 -1" />
-                <path d="M18.5 11c.351 -1.017 .426 -2.236 .5 -3.714v-1.286h-2.256c-2.83 0 -4.616 .804 -5.64 2.076" />
-                <path d="M5.255 11.008a12.204 12.204 0 0 1 -.255 -2.008v-1h1.755c.98 0 1.801 .124 2.479 .35" />
-                <path d="M8 8l1 -4l4 2.5" />
-                <path d="M13 11v-.5a2.5 2.5 0 1 0 -5 0v.5" />
-            </g>
-
-            {{-- Gelembung & Bintang Aksen Halus --}}
-            <circle cx="80" cy="180" r="14" stroke="#F4782A" stroke-opacity="0.2" stroke-width="2" />
-            <circle cx="520" cy="400" r="8" stroke="#FBF3E4" stroke-opacity="0.15" stroke-width="2" />
-            <path d="M120 380 Q120 395 135 395 Q120 395 120 410 Q120 395 120 380 Z" fill="#F4782A" fill-opacity="0.2" />
+    <div class="relative min-h-[320px] lg:min-h-screen flex items-center justify-center p-8 lg:p-12 overflow-hidden bg-gradient-to-br from-[#3C8DB3] to-[#1B3A4B]">
+        {{-- SVG Dot-Grid Pattern over gradient --}}
+        <svg class="absolute inset-0 w-full h-full pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <pattern id="dot-grid" width="45" height="45" patternUnits="userSpaceOnUse">
+                    <circle cx="22.5" cy="22.5" r="2" fill="#FBF3E4" fill-opacity="0.12" />
+                </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#dot-grid)" />
         </svg>
 
         {{-- Branding Text Content (Sharp & High Contrast) --}}

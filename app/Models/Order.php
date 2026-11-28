@@ -8,11 +8,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Order extends Model
 {
-    protected $fillable = ['buyer_id', 'booth_id', 'pickup_time', 'status', 'payment_status'];
+    protected $fillable = ['buyer_id', 'booth_id', 'pickup_time', 'status', 'payment_status', 'order_type'];
 
     public function buyer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'buyer_id');
+        return $this->belongsTo(User::class, 'buyer_id')->withDefault();
     }
 
     public function booth(): BelongsTo
