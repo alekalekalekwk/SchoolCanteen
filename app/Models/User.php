@@ -17,6 +17,19 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    /**
+     * Name of the route each role lands on after login.
+     */
+    public function homeRouteName(): string
+    {
+        return match ($this->role) {
+            'admin' => 'admin.dashboard',
+            'penjual' => 'penjual.orders',
+            'kokurikuler' => 'kokurikuler.record',
+            default => 'dashboard',
+        };
+    }
+
     public function booths()
     {
         return $this->hasMany(Booth::class, 'owner_id');

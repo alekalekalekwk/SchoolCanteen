@@ -45,6 +45,13 @@ class KokurikulerRecordTest extends TestCase
             ->assertRedirect(route('kokurikuler.record', absolute: false));
     }
 
+    public function test_logged_in_kokurikuler_user_opening_login_is_sent_to_their_own_page(): void
+    {
+        $this->actingAs($this->kokurikulerUser())
+            ->get('/login')
+            ->assertRedirect(route('kokurikuler.record'));
+    }
+
     public function test_closing_an_item_records_items_sold_and_revenue(): void
     {
         $this->actingAs($this->kokurikulerUser());

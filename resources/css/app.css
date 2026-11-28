@@ -1,26 +1,86 @@
 @import "tailwindcss";
 
 @theme {
-    /* Colors */
-    --color-brand-blue: #3C8DB3;
-    --color-brand-orange: #F4782A;
-    --color-brand-cream: #FBF3E4;
-    --color-brand-sage: #8B9B6E;
+    /*
+     * Neutral surfaces carry the layout (Notion-style restraint); orange is the
+     * single accent, reserved for primary actions and the current selection.
+     */
+    --color-ink: #1F1F1D;
+    --color-ink-muted: #5F5E5A;
+    --color-ink-faint: #6F6E6A;
+    --color-surface: #FFFFFF;
+    --color-surface-subtle: #F7F7F5;
+    --color-surface-hover: #EFEFED;
+    --color-line: #E6E5E1;
+    --color-line-strong: #D3D2CD;
 
-    /* Fonts – font-sans overrides Tailwind default so IBM Plex Sans is the body/data font */
-    --font-sans: 'IBM Plex Sans', sans-serif;
-    --font-heading: 'Space Grotesk', sans-serif;
+    /* Brand orange darkened to #C2531A so white text on it passes WCAG AA (4.6:1). */
+    --color-accent: #C2531A;
+    --color-accent-hover: #A8461A;
+    --color-accent-soft: #FBEDE4;
+    --color-brand-orange: #F4782A;
+
+    /* Status colours: background + text pairs, each text colour passes AA on its background. */
+    --color-success-soft: #E4F0E8;
+    --color-success: #2F6B47;
+    --color-warning-soft: #F7ECD9;
+    --color-warning: #7D5310;
+    --color-danger-soft: #F7E4DF;
+    --color-danger: #9C3528;
+    --color-info-soft: #E3EEF5;
+    --color-info: #285E7E;
+
+    --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-heading: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
     body {
-        @apply font-sans text-black bg-white;
+        @apply font-sans text-ink bg-surface;
     }
-    h1, h2, h3, h4, h5, h6 {
-        @apply font-heading;
+
+    [x-cloak] {
+        display: none !important;
     }
-    /* Tabular figures for all numeric data */
+
     .tabular {
         font-variant-numeric: tabular-nums;
+    }
+}
+
+@layer components {
+    /* Shared look for every text input, select and textarea in the app. */
+    .field {
+        @apply w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-faint;
+        @apply focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20;
+    }
+
+    .field-label {
+        @apply mb-1 block text-sm font-medium text-ink-muted;
+    }
+
+    .field-error {
+        @apply mt-1 block text-xs font-medium text-danger;
+    }
+
+    /* Notion-like table: no outer box shadow, hairline rows, muted header. */
+    .data-table {
+        @apply min-w-full text-sm;
+    }
+
+    .data-table thead th {
+        @apply border-b border-line px-4 py-2.5 text-left text-xs font-medium text-ink-faint;
+    }
+
+    .data-table tbody td {
+        @apply border-b border-line px-4 py-3 align-middle;
+    }
+
+    .data-table tbody tr:last-child td {
+        @apply border-b-0;
+    }
+
+    .data-table tbody tr {
+        @apply transition-colors hover:bg-surface-subtle;
     }
 }

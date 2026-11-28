@@ -1,138 +1,135 @@
-<div>
-    <div class="max-w-7xl mx-auto p-8">
-        {{-- Header Section --}}
-        <div class="flex justify-between items-center mb-8">
-            <div>
-                <h1 class="text-3xl font-bold font-heading text-black">Daftar Order Masuk</h1>
-                <p class="text-sm text-gray-600 font-sans mt-1">Kelola status pesanan, pembayaran, dan laporan pelanggan kantin.</p>
-            </div>
+<div wire:poll.15s class="space-y-6">
+    <x-page-header title="Order Masuk" description="Tandai pesanan siap saat sudah dibuat, dan tandai lunas saat siswa membayar." />
+
+    <x-flash key="report_success" />
+
+    @php
+        $pending = $orders->where('status', 'diproses');
+        $ready = $orders->where('status', 'siap');
+        $done = $orders->where('status', 'selesai');
+        $groups = [
+            ['Perlu dibuat', $pending, 'Tidak ada pesanan yang perlu dibuat.'],
+            ['Menunggu diambil', $ready, 'Tidak ada pesanan yang menunggu diambil.'],
+        ];
+    @endphp
+
+    <dl class="grid grid-cols-3 divide-x divide-line border-y border-line">
+        <div class="py-3 pr-3">
+            <dt class="text-xs text-ink-faint">Perlu dibuat</dt>
+            <dd class="text-xl font-semibold tabular-nums {{ $pending->count() > 0 ? 'text-warning' : 'text-ink' }}">{{ $pending->count() }}</dd>
         </div>
+        <div class="px-3 py-3">
+            <dt class="text-xs text-ink-faint">Menunggu diambil</dt>
+            <dd class="text-xl font-semibold text-ink tabular-nums">{{ $ready->count() }}</dd>
+        </div>
+        <div class="py-3 pl-3">
+            <dt class="text-xs text-ink-faint">Belum bayar</dt>
+            <dd class="text-xl font-semibold text-ink tabular-nums">{{ $orders->where('payment_status', 'belum_bayar')->count() }}</dd>
+        </div>
+    </dl>
 
-        {{-- Flash message --}}
-        @if (session()->has('report_success'))
-            <div class="mb-6 p-4 bg-[#E3EFE7] text-[#3B7A57] rounded-xl font-medium flex items-center gap-2">
-                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
-                <span>{{ session('report_success') }}</span>
-            </div>
-        @endif
+    @foreach ($groups as [$groupTitle, $groupOrders, $emptyText])
+        <section class="space-y-3" aria-label="{{ $groupTitle }}">
+            <h2 class="font-semibold text-ink">{{ $groupTitle }} <span class="font-normal text-ink-faint tabular-nums">{{ $groupOrders->count() }}</span></h2>
 
-        {{-- Orders List --}}
-        @if($orders->isEmpty())
-            <x-card class="text-center py-12">
-                <p class="text-gray-500 font-heading text-lg">Belum ada order masuk saat ini.</p>
-                <p class="text-xs text-gray-400 mt-1">Pesanan dari siswa akan muncul di sini secara otomatis.</p>
-            </x-card>
-        @else
-            <div class="space-y-6">
-                @foreach($orders as $order)
-                    <x-card class="space-y-4">
-                        {{-- Top row: ID, Buyer info, Badges --}}
-                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                            <div class="flex items-center gap-3">
-                                <span class="font-heading font-bold text-xl text-black tabular">#{{ $order->id }}</span>
-                                <span class="text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-600 font-medium">{{ $order->booth->name }}</span>
-                                
-                                {{-- Buyer Info --}}
-                                <div class="border-l border-gray-200 pl-3">
-                                    <div class="flex items-center gap-2">
-                                        <span class="font-bold text-black text-sm">{{ $order->buyer->name }}</span>
-                                        <span class="text-xs text-gray-500">({{ $order->buyer->nis ?? 'No NIS' }})</span>
-                                        @if($order->buyer->credit_score < 50)
-                                            <x-badge variant="danger" size="sm">Skor Rendah: {{ $order->buyer->credit_score }}</x-badge>
-                                        @else
-                                            <span class="text-xs text-gray-500 tabular">Skor: {{ $order->buyer->credit_score }}</span>
-                                        @endif
-                                    </div>
-                                    @if($order->buyer->active_reports_count > 0)
-                                        <p class="text-[11px] text-[#A63D2F] font-medium mt-0.5">
-                                            {{ $order->buyer->active_reports_count }} laporan aktif tercatat
-                                        </p>
-                                    @endif
-                                </div>
+            @forelse ($groupOrders as $order)
+                @php
+                    $buyer = $order->buyer;
+                    $total = $order->orderItems->sum(fn ($line) => $line->qty * $line->price_at_order);
+                @endphp
+                <x-card wire:key="order-{{ $order->id }}" class="space-y-3 {{ $order->status === 'diproses' ? 'border-warning/40' : '' }}">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-baseline gap-x-2">
+                                <span class="text-lg font-semibold text-ink tabular-nums">#{{ $order->id }}</span>
+                                <span class="text-sm text-ink-muted">ambil jam <span class="font-semibold text-ink tabular-nums">{{ substr($order->pickup_time, 0, 5) }}</span></span>
                             </div>
-
-                            {{-- Badges: Status & Payment --}}
-                            <div class="flex items-center gap-2 flex-wrap">
-                                {{-- Order Status Badge --}}
-                                @if($order->status === 'selesai')
-                                    <x-badge variant="success">Selesai</x-badge>
-                                @elseif($order->status === 'siap')
-                                    <x-badge variant="warning">Siap Diambil</x-badge>
-                                @else
-                                    <x-badge variant="warning">Diproses</x-badge>
+                            <p class="text-sm text-ink">
+                                {{ $buyer->name ?? 'Pembeli langsung' }}
+                                @if ($buyer->nis)
+                                    <span class="text-ink-faint tabular-nums">· {{ $buyer->nis }}</span>
                                 @endif
-
-                                {{-- Payment Status Badge --}}
-                                @if($order->payment_status === 'sudah_bayar')
-                                    <x-badge variant="success">Sudah Bayar</x-badge>
-                                @else
-                                    <x-badge variant="warning">Belum Bayar</x-badge>
-                                @endif
-                            </div>
+                            </p>
+                            @if ($buyer->exists && ($buyer->credit_score < 50 || $buyer->active_reports_count > 0))
+                                <p class="mt-0.5 text-xs font-medium text-danger">
+                                    Skor {{ $buyer->credit_score }}{{ $buyer->active_reports_count > 0 ? ' · '.$buyer->active_reports_count.' laporan aktif' : '' }}
+                                </p>
+                            @endif
                         </div>
+                        @if ($order->payment_status === 'sudah_bayar')
+                            <x-badge>Lunas</x-badge>
+                        @else
+                            <x-badge variant="warning">Belum bayar</x-badge>
+                        @endif
+                    </div>
 
-                        {{-- Middle divider (sage) --}}
-                        <div class="border-b border-brand-sage/20"></div>
+                    <ul class="space-y-1 border-y border-line py-3 text-sm">
+                        @foreach ($order->orderItems as $line)
+                            <li class="flex justify-between gap-3">
+                                <span><span class="font-semibold text-ink tabular-nums">{{ $line->qty }}x</span> <span class="text-ink">{{ $line->menuItem->name ?? 'Menu dihapus' }}</span></span>
+                                <span class="text-ink-muted tabular-nums">Rp {{ number_format($line->qty * $line->price_at_order, 0, ',', '.') }}</span>
+                            </li>
+                        @endforeach
+                        <li class="flex justify-between gap-3 pt-1 font-semibold">
+                            <span class="text-ink-muted">Total</span>
+                            <span class="text-ink tabular-nums">Rp {{ number_format($total, 0, ',', '.') }}</span>
+                        </li>
+                    </ul>
 
-                        {{-- Order Details: Pickup time & Items --}}
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
-                            {{-- Pickup Time --}}
-                            <div class="flex items-center gap-2">
-                                <svg class="w-4 h-4 text-brand-sage flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2" />
-                                    <circle cx="12" cy="12" r="9" />
-                                </svg>
-                                <div>
-                                    <span class="text-xs text-gray-500 block">Jam Ambil</span>
-                                    <span class="font-heading font-bold text-sm text-black tabular">{{ $order->pickup_time }}</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <x-button wire:click="cycleStatus({{ $order->id }})">
+                            {{ $order->status === 'diproses' ? 'Tandai siap' : 'Tandai sudah diambil' }}
+                        </x-button>
+                        <x-button variant="secondary" wire:click="togglePayment({{ $order->id }})">
+                            {{ $order->payment_status === 'belum_bayar' ? 'Tandai lunas' : 'Batalkan lunas' }}
+                        </x-button>
+
+                        @if ($buyer->exists)
+                            <div x-data="{ reportOpen: false }" class="w-full sm:ml-auto sm:w-auto">
+                                <button type="button" @click="reportOpen = !reportOpen" :aria-expanded="reportOpen.toString()"
+                                    class="rounded-md px-2 py-1 text-sm text-ink-faint hover:bg-surface-hover hover:text-danger">
+                                    Laporkan pembeli
+                                </button>
+                                <div x-show="reportOpen" x-cloak class="mt-2 flex gap-2 sm:w-80">
+                                    <label for="reason-{{ $order->id }}" class="sr-only">Alasan laporan</label>
+                                    <input id="reason-{{ $order->id }}" type="text" wire:model="reportReasons.{{ $order->id }}" placeholder="Contoh: tidak mengambil pesanan" class="field">
+                                    <x-button variant="danger" wire:click="reportBuyer({{ $order->id }})"
+                                        wire:confirm="Laporkan {{ $buyer->name }}? Skor kreditnya akan berkurang 10 poin.">Lapor</x-button>
                                 </div>
+                                @error("reason.{$order->id}") <span class="field-error">{{ $message }}</span> @enderror
                             </div>
+                        @endif
+                    </div>
+                </x-card>
+            @empty
+                <p class="border-y border-line py-5 text-sm text-ink-faint">{{ $emptyText }}</p>
+            @endforelse
+        </section>
+    @endforeach
 
-                            {{-- Items Ordered --}}
-                            <div class="md:col-span-2">
-                                <span class="text-xs text-gray-500 block mb-1">Menu Dipesan:</span>
-                                <div class="flex flex-wrap gap-2">
-                                    @foreach($order->orderItems as $item)
-                                        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-gray-50 border border-gray-200 text-gray-800">
-                                            <span class="font-bold mr-1">{{ $item->qty }}x</span>
-                                            {{ $item->menuItem->name ?? 'Menu' }}
-                                        </span>
-                                    @endforeach
-                                </div>
-                            </div>
-                        </div>
-
-                        {{-- Action Controls & Report Form --}}
-                        <div class="pt-2 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-t border-gray-100">
-                            {{-- Status Cycle & Payment Toggle Buttons --}}
-                            <div class="flex items-center gap-3">
-                                <x-button variant="primary" wire:click="cycleStatus({{ $order->id }})">
-                                    Ubah Status
-                                </x-button>
-                                <x-button variant="secondary" wire:click="togglePayment({{ $order->id }})">
-                                    Toggle Bayar
-                                </x-button>
-                            </div>
-
-                            {{-- Report Form --}}
-                            <div class="flex items-center gap-2 max-w-md w-full">
-                                <input type="text" wire:model="reportReasons.{{ $order->id }}" placeholder="Alasan lapor pelanggaran..."
-                                    class="text-xs border border-gray-300 rounded-xl px-3 py-2 w-full font-sans focus:outline-none focus:border-[#F4782A]">
-                                <x-button variant="danger" wire:click="reportBuyer({{ $order->id }})" class="flex-shrink-0">
-                                    Lapor
-                                </x-button>
-                            </div>
-                        </div>
-
-                        {{-- Report Validation Error --}}
-                        @error("reason.{$order->id}")
-                            <p class="text-right text-xs text-[#A63D2F] font-medium">{{ $message }}</p>
-                        @enderror
-                    </x-card>
+    @if ($done->isNotEmpty())
+        <section x-data="{ doneOpen: false }" aria-label="Sudah diambil">
+            <button type="button" @click="doneOpen = !doneOpen" :aria-expanded="doneOpen.toString()" class="flex items-center gap-1.5 font-semibold text-ink">
+                <svg class="h-4 w-4 text-ink-faint transition-transform" :class="doneOpen && 'rotate-90'" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6" /></svg>
+                Sudah diambil <span class="font-normal text-ink-faint tabular-nums">{{ $done->count() }}</span>
+            </button>
+            <ul x-show="doneOpen" x-cloak class="mt-3 divide-y divide-line border-y border-line">
+                @foreach ($done as $order)
+                    <li wire:key="done-{{ $order->id }}" class="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
+                        <span class="text-ink">
+                            <span class="tabular-nums">#{{ $order->id }}</span> · {{ $order->buyer->name ?? 'Pembeli langsung' }}
+                        </span>
+                        <span class="flex items-center gap-2">
+                            @if ($order->payment_status === 'belum_bayar')
+                                <x-badge variant="warning">Belum bayar</x-badge>
+                                <x-button variant="ghost" size="sm" wire:click="togglePayment({{ $order->id }})">Tandai lunas</x-button>
+                            @else
+                                <x-badge>Lunas</x-badge>
+                            @endif
+                        </span>
+                    </li>
                 @endforeach
-            </div>
-        @endif
-    </div>
+            </ul>
+        </section>
+    @endif
 </div>
