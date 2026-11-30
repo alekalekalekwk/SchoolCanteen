@@ -54,7 +54,7 @@ class UserManagement extends Component
 
     public function editUser($userId)
     {
-        $user = User::findOrFail($userId);
+        $user = User::where('role', 'pembeli')->findOrFail($userId);
         $this->editingUserId = $user->id;
         $this->edit_name = $user->name;
         $this->edit_nis = $user->nis;
@@ -73,7 +73,7 @@ class UserManagement extends Component
         ]);
 
         try {
-            $user = User::findOrFail($this->editingUserId);
+            $user = User::where('role', 'pembeli')->findOrFail($this->editingUserId);
             $user->update([
                 'name' => $this->edit_name,
                 'nis' => $this->edit_nis ?: null,
@@ -88,7 +88,10 @@ class UserManagement extends Component
 
     public function resetPassword($userId)
     {
-        $user = User::findOrFail($userId);
+        abort_unless(auth()->user()?->role === 'admin', 403);
+
+        // Hanya akun siswa yang boleh direset dari halaman ini.
+        $user = User::where('role', 'pembeli')->findOrFail($userId);
         $user->update([
             'password' => Hash::make('password'),
         ]);

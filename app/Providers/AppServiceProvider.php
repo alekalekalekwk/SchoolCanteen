@@ -2,8 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\Booth;
+use App\Models\CreditReport;
 use App\Models\Order;
 use App\Models\MenuItem;
+use App\Policies\BoothPolicy;
+use App\Policies\CreditReportPolicy;
 use App\Policies\OrderPolicy;
 use App\Policies\MenuItemPolicy;
 use Illuminate\Support\Facades\Gate;
@@ -26,5 +30,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(Order::class, OrderPolicy::class);
         Gate::policy(MenuItem::class, MenuItemPolicy::class);
+        Gate::policy(Booth::class, BoothPolicy::class);
+        Gate::policy(CreditReport::class, CreditReportPolicy::class);
     }
 }

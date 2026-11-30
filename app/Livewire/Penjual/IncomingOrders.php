@@ -67,6 +67,15 @@ class IncomingOrders extends Component
             return;
         }
 
+        $alreadyReported = \App\Models\CreditReport::where('order_id', $order->id)
+            ->where('status', 'aktif')
+            ->exists();
+
+        if ($alreadyReported) {
+            $this->addError("reason.$orderId", 'Pesanan ini sudah pernah dilaporkan.');
+            return;
+        }
+
         DB::transaction(function () use ($order, $reason) {
             \App\Models\CreditReport::create([
                 'reported_user_id' => $order->buyer_id,

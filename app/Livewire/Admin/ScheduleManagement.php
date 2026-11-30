@@ -16,9 +16,20 @@ class ScheduleManagement extends Component
     public $end_time;
     public $sort_order;
 
+    protected function ensureAdmin(): void
+    {
+        abort_unless(auth()->user()?->role === 'admin', 403);
+    }
+
+    protected function setting(): ScheduleSetting
+    {
+        return ScheduleSetting::firstOrCreate([], ['override_active' => false]);
+    }
+
     public function toggleOverride()
     {
-        $setting = ScheduleSetting::first();
+        $this->ensureAdmin();
+        $setting = $this->setting();
         $setting->update(['override_active' => !$setting->override_active]);
     }
 
@@ -34,6 +45,8 @@ class ScheduleManagement extends Component
 
     public function save()
     {
+        $this->ensureAdmin();
+
         $this->validate([
             'type' => 'required',
             'start_time' => 'required',
@@ -66,7 +79,8 @@ class ScheduleManagement extends Component
 
     public function delete($id)
     {
-        TimeSlot::destroy($id);
+        $this->ensureAdmin();
+        TimeSlot::findOrFail($id)->delete();
     }
 
     public function cancelEdit()
@@ -77,7 +91,7 @@ class ScheduleManagement extends Component
     public function render()
     {
         return view('livewire.admin.schedule-management', [
-            'setting' => ScheduleSetting::first(),
+            'setting' => $this->setting(),
             'senin' => TimeSlot::where('type', 'senin')->orderBy('sort_order')->get(),
             'reguler' => TimeSlot::where('type', 'reguler')->orderBy('sort_order')->get(),
             'override' => TimeSlot::where('type', 'override')->orderBy('sort_order')->get(),
