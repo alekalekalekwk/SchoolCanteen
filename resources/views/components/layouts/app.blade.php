@@ -25,6 +25,7 @@
                 ],
                 'admin' => [
                     ['route' => 'admin.dashboard', 'label' => 'Laporan', 'icon' => 'flag'],
+                    ['route' => 'admin.sales', 'label' => 'Rekap Penjualan', 'icon' => 'chart'],
                     ['route' => 'admin.booths', 'label' => 'Kelola Booth', 'icon' => 'store'],
                     ['route' => 'admin.users', 'label' => 'Kelola Siswa', 'icon' => 'users'],
                     ['route' => 'admin.schedules', 'label' => 'Jadwal Ambil', 'icon' => 'clock'],
@@ -52,6 +53,7 @@
                 'inbox' => 'M3 13l3-8h12l3 8M3 13v6h18v-6M3 13h5l1 3h6l1-3h5',
                 'box' => 'M21 8l-9-5-9 5 9 5 9-5Zm0 0v8l-9 5m0-8v8m-9-13v8l9 5',
                 'flag' => 'M5 21V4m0 0h11l-2 4 2 4H5',
+                'chart' => 'M4 20h16M7 16v-5m5 5V7m5 9v-3',
                 'users' => 'M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm13 9v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8',
                 'clock' => 'M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
                 'clipboard' => 'M9 4h6m-6 0a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1M9 4H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M9 12h6m-6 4h4',

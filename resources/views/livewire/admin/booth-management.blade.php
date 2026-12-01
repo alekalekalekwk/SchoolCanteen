@@ -3,6 +3,7 @@
         description="Daftar booth kantin beserta pemiliknya. Akun penjual baru bisa dibuat di sini." />
 
     <x-flash />
+    <x-flash key="error" variant="danger" />
 
     <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_18rem]">
         {{-- Daftar booth --}}
@@ -30,7 +31,11 @@
                                     <p class="text-sm text-ink-faint">Belum ada pemilik</p>
                                 @endif
                             </div>
-                            <x-button variant="ghost" size="sm" wire:click="editBooth({{ $booth->id }})">Ubah</x-button>
+                            <div class="flex shrink-0 gap-1">
+                                <x-button variant="ghost" size="sm" wire:click="editBooth({{ $booth->id }})">Ubah</x-button>
+                                <x-button variant="ghost" size="sm" class="hover:text-danger" wire:click="deleteBooth({{ $booth->id }})"
+                                    wire:confirm="Hapus booth {{ $booth->name }} beserta semua menunya?">Hapus</x-button>
+                            </div>
                         </li>
                     @endforeach
                 </ul>

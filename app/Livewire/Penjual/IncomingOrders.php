@@ -2,12 +2,13 @@
 
 namespace App\Livewire\Penjual;
 
+use App\Models\CreditReport;
 use App\Models\Order;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Livewire\Component;
 use Livewire\Attributes\Layout;
-use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Livewire\Component;
 
 #[Layout('components.layouts.app')]
 class IncomingOrders extends Component
@@ -16,16 +17,21 @@ class IncomingOrders extends Component
 
     public array $reportReasons = [];
 
+    public string $paymentFilter = 'semua';
+
     public function render()
     {
-        $orders = Order::whereHas('booth', fn($q) => $q->where('owner_id', Auth::id()))
+        $orders = Order::whereHas('booth', fn ($q) => $q->where('owner_id', Auth::id()))
             ->with([
-                'buyer' => function($q) {
-                    $q->withCount(['creditReports as active_reports_count' => fn($q) => $q->where('status', 'aktif')]);
+                'buyer' => function ($q) {
+                    $q->withCount(['creditReports as active_reports_count' => fn ($q) => $q->where('status', 'aktif')]);
                 },
                 'orderItems.menuItem',
-                'booth'
+                'booth',
             ])
+            ->when(in_array($this->paymentFilter, ['belum_bayar', 'sudah_bayar'], true),
+                fn ($query) => $query->where('payment_status', $this->paymentFilter))
+            ->orderBy('pickup_time')
             ->orderByDesc('created_at')
             ->get();
 
@@ -57,27 +63,29 @@ class IncomingOrders extends Component
     public function reportBuyer(int $orderId)
     {
         $reason = $this->reportReasons[$orderId] ?? '';
-        
+
         $order = Order::findOrFail($orderId);
         $this->authorize('update', $order);
-        $this->authorize('create', \App\Models\CreditReport::class);
+        $this->authorize('create', CreditReport::class);
 
         if (trim($reason) === '') {
             $this->addError("reason.$orderId", 'Alasan laporan wajib diisi.');
+
             return;
         }
 
-        $alreadyReported = \App\Models\CreditReport::where('order_id', $order->id)
+        $alreadyReported = CreditReport::where('order_id', $order->id)
             ->where('status', 'aktif')
             ->exists();
 
         if ($alreadyReported) {
             $this->addError("reason.$orderId", 'Pesanan ini sudah pernah dilaporkan.');
+
             return;
         }
 
         DB::transaction(function () use ($order, $reason) {
-            \App\Models\CreditReport::create([
+            CreditReport::create([
                 'reported_user_id' => $order->buyer_id,
                 'reported_by_id' => Auth::id(),
                 'order_id' => $order->id,

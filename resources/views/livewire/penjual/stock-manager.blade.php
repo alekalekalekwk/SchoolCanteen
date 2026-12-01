@@ -4,6 +4,7 @@
     <x-page-header title="Kelola Stok" description="Ubah jumlah stok dan foto menu booth Anda. Menu dengan stok 0 tampil sebagai Habis untuk siswa." />
 
     <x-flash key="message" />
+    <x-flash key="error" variant="danger" />
 
     {{-- Notifikasi singkat setelah stok atau foto disimpan --}}
     <div x-show="notice" x-cloak x-transition.opacity role="status"
@@ -51,12 +52,34 @@
                                 <input id="stock-{{ $item->id }}" type="number" inputmode="numeric" min="0" wire:model="stock.{{ $item->id }}"
                                     wire:keydown.enter="saveStock({{ $item->id }})" class="field w-20 text-center tabular-nums">
                                 <x-button variant="secondary" wire:click="saveStock({{ $item->id }})">Simpan</x-button>
+                                <x-button variant="ghost" size="sm" wire:click="editDetails({{ $item->id }})">Ubah</x-button>
+                                <x-button variant="ghost" size="sm" class="hover:text-danger" wire:click="deleteMenuItem({{ $item->id }})"
+                                    wire:confirm="Hapus menu {{ $item->name }}?">Hapus</x-button>
                             </div>
                         </div>
 
                         @error("stock.{$item->id}")
                             <p class="field-error sm:text-right">{{ $message }}</p>
                         @enderror
+
+                        @if ($editingDetailsId === $item->id)
+                            <form wire:submit="updateDetails" class="mt-3 flex flex-col gap-3 rounded-md bg-surface-subtle p-3 sm:flex-row sm:items-end">
+                                <div class="flex-1">
+                                    <label for="edit-name-{{ $item->id }}" class="field-label">Nama menu</label>
+                                    <input id="edit-name-{{ $item->id }}" type="text" wire:model="editName" class="field">
+                                    @error('editName') <span class="field-error">{{ $message }}</span> @enderror
+                                </div>
+                                <div class="sm:w-36">
+                                    <label for="edit-price-{{ $item->id }}" class="field-label">Harga (Rp)</label>
+                                    <input id="edit-price-{{ $item->id }}" type="number" inputmode="numeric" min="0" wire:model="editPrice" class="field tabular-nums">
+                                    @error('editPrice') <span class="field-error">{{ $message }}</span> @enderror
+                                </div>
+                                <div class="flex gap-2">
+                                    <x-button type="submit">Simpan</x-button>
+                                    <x-button variant="secondary" wire:click="cancelDetails">Batal</x-button>
+                                </div>
+                            </form>
+                        @endif
 
                         @if ($editingItem === $item->id)
                             <div class="mt-3 flex flex-col gap-3 rounded-md bg-surface-subtle p-3 sm:flex-row sm:items-end sm:justify-between">

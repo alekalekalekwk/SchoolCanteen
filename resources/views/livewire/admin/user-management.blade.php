@@ -3,14 +3,25 @@
         description="Akun siswa yang bisa memesan, beserta skor kreditnya. Skor di bawah 50 ditandai merah." />
 
     <x-flash />
+    <x-flash key="error" variant="danger" />
 
     <div class="grid grid-cols-1 items-start gap-8 xl:grid-cols-[1fr_18rem]">
         <section aria-labelledby="student-list-title" class="min-w-0">
+            <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+                <label for="student-search" class="sr-only">Cari siswa</label>
+                <input id="student-search" type="search" wire:model.live.debounce.300ms="search" placeholder="Cari nama, email, atau NIS" class="field sm:max-w-xs">
+                <label for="student-sort" class="sr-only">Urutkan</label>
+                <select id="student-sort" wire:model.live="sortBy" class="field sm:w-48">
+                    <option value="name">Nama (A-Z)</option>
+                    <option value="credit_score">Skor tertinggi</option>
+                    <option value="created_at">Terbaru</option>
+                </select>
+            </div>
             <h2 id="student-list-title" class="mb-2 text-sm font-medium text-ink-faint">{{ $students->count() }} siswa</h2>
 
             @if ($students->isEmpty())
                 <x-card variant="subtle" class="py-10 text-center">
-                    <p class="text-sm text-ink-muted">Belum ada siswa yang terdaftar.</p>
+                    <p class="text-sm text-ink-muted">{{ $search !== '' ? 'Tidak ada siswa yang cocok dengan pencarian.' : 'Belum ada siswa yang terdaftar.' }}</p>
                 </x-card>
             @else
                 <div class="overflow-x-auto border-y border-line">
@@ -43,6 +54,10 @@
                                         <x-button variant="ghost" size="sm" wire:click="resetPassword({{ $student->id }})"
                                             wire:confirm="Reset password {{ $student->name }} menjadi 'password'?">
                                             Reset password
+                                        </x-button>
+                                        <x-button variant="ghost" size="sm" class="hover:text-danger" wire:click="deleteUser({{ $student->id }})"
+                                            wire:confirm="Hapus akun {{ $student->name }}?">
+                                            Hapus
                                         </x-button>
                                     </td>
                                 </tr>

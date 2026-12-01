@@ -4,6 +4,15 @@
 
     <x-flash />
 
+    <div class="flex items-center gap-2">
+        <label for="status-filter" class="text-sm text-ink-faint">Status</label>
+        <select id="status-filter" wire:model.live="statusFilter" class="field w-44">
+            <option value="semua">Semua</option>
+            <option value="aktif">Aktif</option>
+            <option value="dibatalkan">Dibatalkan</option>
+        </select>
+    </div>
+
     @php $activeCount = $reports->where('status', 'aktif')->count(); @endphp
     <p class="text-sm text-ink-muted">
         <span class="font-medium text-ink tabular-nums">{{ $activeCount }}</span> laporan aktif dari

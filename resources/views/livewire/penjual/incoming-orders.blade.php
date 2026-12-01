@@ -3,6 +3,15 @@
 
     <x-flash key="report_success" />
 
+    <div class="flex items-center gap-2">
+        <label for="payment-filter" class="text-sm text-ink-faint">Pembayaran</label>
+        <select id="payment-filter" wire:model.live="paymentFilter" class="field w-44">
+            <option value="semua">Semua</option>
+            <option value="belum_bayar">Belum bayar</option>
+            <option value="sudah_bayar">Lunas</option>
+        </select>
+    </div>
+
     @php
         $pending = $orders->where('status', 'diproses');
         $ready = $orders->where('status', 'siap');
