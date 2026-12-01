@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <title>Kantin Kita</title>
 </head>
@@ -62,10 +62,10 @@
 
         <div x-data="{ menuOpen: false }" class="{{ $useSidebar ? 'lg:flex' : '' }}">
             {{-- Bar atas: selalu tampil di HP, dan jadi navigasi utama untuk siswa/penjual di layar lebar --}}
-            <header class="sticky top-0 z-30 border-b border-line bg-surface {{ $useSidebar ? 'lg:hidden' : '' }}">
+            <header class="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur {{ $useSidebar ? 'lg:hidden' : '' }}">
                 <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
                     <div class="flex items-center gap-6">
-                        <a href="{{ isset($navs[0]) ? route($navs[0]['route']) : route('profile') }}" wire:navigate class="text-base font-semibold tracking-tight text-ink">Kantin Kita</a>
+                        <a href="{{ isset($navs[0]) ? route($navs[0]['route']) : route('profile') }}" wire:navigate class="flex items-center gap-2 font-heading text-lg font-bold tracking-tight text-accent"><span class="h-2.5 w-2.5 rounded-full bg-sun" aria-hidden="true"></span>Kantin Kita</a>
 
                         @unless ($useSidebar)
                             <nav class="hidden items-center gap-1 md:flex" aria-label="Navigasi utama">
@@ -128,8 +128,8 @@
             {{-- Sidebar ala Notion untuk admin dan kokurikuler (layar lebar) --}}
             @if ($useSidebar)
                 <aside class="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line bg-surface-subtle lg:flex">
-                    <div class="px-4 pb-2 pt-5">
-                        <p class="text-sm font-semibold text-ink">Kantin Kita</p>
+                    <div class="border-t-4 border-sun px-4 pb-3 pt-5">
+                        <p class="font-heading text-lg font-bold tracking-tight text-accent">Kantin Kita</p>
                         <p class="text-xs text-ink-faint">{{ $roleLabel }}</p>
                     </div>
 
@@ -137,7 +137,7 @@
                         @foreach ($navs as $nav)
                             @php $active = request()->routeIs($nav['route']); @endphp
                             <a href="{{ route($nav['route']) }}" wire:navigate @if ($active) aria-current="page" @endif
-                               class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm transition-colors {{ $active ? 'bg-surface-hover font-medium text-ink' : 'text-ink-muted hover:bg-surface-hover hover:text-ink' }}">
+                               class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm transition-colors {{ $active ? 'bg-accent-soft font-medium text-accent-hover' : 'text-ink-muted hover:bg-surface-hover hover:text-ink' }}">
                                 <svg class="h-4 w-4 shrink-0 {{ $active ? 'text-accent' : '' }}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ $icons[$nav['icon']] }}" /></svg>
                                 {{ $nav['label'] }}
                             </a>

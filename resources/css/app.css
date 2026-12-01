@@ -2,41 +2,59 @@
 
 @theme {
     /*
-     * Neutral surfaces carry the layout (Notion-style restraint); orange is the
-     * single accent, reserved for primary actions and the current selection.
+     * Palet diambil dari gedung SMK Wikrama: marun genteng sebagai warna utama,
+     * oranye tembok sebagai sorotan, hijau pepohonan untuk status berhasil,
+     * dan abu kehijauan lantai lapangan untuk permukaan sekunder.
      */
-    --color-ink: #1F1F1D;
-    --color-ink-muted: #5F5E5A;
-    --color-ink-faint: #6F6E6A;
+    --color-ink: #1E2320;
+    --color-ink-muted: #4F5752;
+    --color-ink-faint: #66706A;
     --color-surface: #FFFFFF;
-    --color-surface-subtle: #F7F7F5;
-    --color-surface-hover: #EFEFED;
-    --color-line: #E6E5E1;
-    --color-line-strong: #D3D2CD;
+    --color-surface-subtle: #F4F6F1;
+    --color-surface-hover: #E9EDE5;
+    --color-line: #E1E6DC;
+    --color-line-strong: #C9D0C3;
 
-    /* Brand orange darkened to #C2531A so white text on it passes WCAG AA (4.6:1). */
-    --color-accent: #C2531A;
-    --color-accent-hover: #A8461A;
-    --color-accent-soft: #FBEDE4;
-    --color-brand-orange: #F4782A;
+    /* Marun genteng. Teks putih di atasnya 9:1. */
+    --color-accent: #8C2A35;
+    --color-accent-hover: #73212B;
+    --color-accent-soft: #F7E7E9;
 
-    /* Status colours: background + text pairs, each text colour passes AA on its background. */
-    --color-success-soft: #E4F0E8;
-    --color-success: #2F6B47;
-    --color-warning-soft: #F7ECD9;
-    --color-warning: #7D5310;
-    --color-danger-soft: #F7E4DF;
-    --color-danger: #9C3528;
-    --color-info-soft: #E3EEF5;
-    --color-info: #285E7E;
+    /* Oranye tembok. Selalu dipasangkan dengan teks sun-ink, bukan putih. */
+    --color-sun: #F2A03D;
+    --color-sun-soft: #FDF0DC;
+    --color-sun-ink: #5E3604;
+
+    /* Pasangan latar + teks status, semua teks lolos AA di atas latarnya. */
+    --color-success-soft: #E2F1E7;
+    --color-success: #24663F;
+    --color-warning-soft: #FCEFD6;
+    --color-warning: #7A4B06;
+    --color-danger-soft: #FBE5E1;
+    --color-danger: #A3311F;
+    --color-info-soft: #E2EDF7;
+    --color-info: #245C85;
+
+    /* Warna nampan kantin: tiap booth dapat satu, dipakai untuk mengenali booth. */
+    --color-tray-tomato: #E0533B;
+    --color-tray-teal: #1C8784;
+    --color-tray-mustard: #E3B23C;
+    --color-tray-leaf: #4C9A5A;
+    --color-tray-plum: #8B4F8E;
+    --color-tray-sky: #3A78C2;
 
     --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
-    --font-heading: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-heading: 'Bricolage Grotesque', 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
     body {
         @apply font-sans text-ink bg-surface;
+    }
+
+    h1, h2, h3 {
+        font-family: var(--font-heading);
+        letter-spacing: -0.01em;
     }
 
     [x-cloak] {
@@ -52,7 +70,7 @@
     /* Shared look for every text input, select and textarea in the app. */
     .field {
         @apply w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-faint;
-        @apply focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20;
+        @apply focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15;
     }
 
     .field-label {
@@ -82,5 +100,16 @@
 
     .data-table tbody tr {
         @apply transition-colors hover:bg-surface-subtle;
+    }
+
+    .data-table thead th {
+        @apply bg-surface-subtle;
+    }
+
+    /* Angka besar (total, statistik) memakai font judul supaya terasa sebagai angka utama. */
+    .figure {
+        font-family: var(--font-heading);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
     }
 }

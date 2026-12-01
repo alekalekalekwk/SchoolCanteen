@@ -19,10 +19,10 @@ new #[Layout('layouts.guest')] class extends Component
     }
 }; ?>
 
-<div class="flex min-h-screen flex-col items-center justify-center bg-surface-subtle px-4 py-12">
+<div class="flex min-h-screen flex-col items-center justify-center border-t-4 border-sun bg-surface-subtle px-4 py-12">
     <div class="w-full max-w-sm">
         <div class="mb-8 text-center">
-            <p class="text-2xl font-semibold tracking-tight text-ink">Kantin Kita</p>
+            <p class="inline-flex items-center gap-2 font-heading text-3xl font-bold tracking-tight text-accent"><span class="h-3 w-3 rounded-full bg-sun" aria-hidden="true"></span>Kantin Kita</p>
             <p class="mt-1 text-sm text-ink-muted">Pesan makanan kantin sebelum istirahat, ambil tanpa antre.</p>
         </div>
 
