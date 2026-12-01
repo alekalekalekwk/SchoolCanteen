@@ -25,8 +25,129 @@ const watchValue = (el, onChange) => {
     return () => observer.disconnect();
 };
 
+/**
+ * Penanda bahwa halaman sudah selesai dimuat. Elemen yang muncul setelah ini
+ * (misalnya pesanan baru dari wire:poll) dianggap "baru datang" dan dianimasikan;
+ * elemen yang sudah ada sejak halaman dibuka tidak.
+ */
+let pageSettled = false;
+const settlePage = () => {
+    pageSettled = false;
+    setTimeout(() => {
+        pageSettled = true;
+    }, 600);
+};
+document.addEventListener('livewire:navigated', settlePage);
+document.addEventListener('DOMContentLoaded', settlePage);
+
 document.addEventListener('alpine:init', () => {
     const Alpine = window.Alpine;
+
+    /**
+     * x-arrive: pesanan yang baru masuk saat halaman sedang terbuka meluncur
+     * dari atas dan sempat bersinar oranye, supaya penjual sadar ada order baru.
+     */
+    Alpine.directive('arrive', (el) => {
+        if (!pageSettled || prefersReducedMotion()) {
+            return;
+        }
+
+        animate(el, {
+            opacity: [0, 1],
+            translateY: [-24, 0],
+            scale: [0.97, 1],
+            duration: 600,
+            ease: 'outBack(1.4)',
+        });
+        animate(el, {
+            boxShadow: ['0 0 0 6px rgba(242, 160, 61, 0.55)', '0 0 0 0px rgba(242, 160, 61, 0)'],
+            duration: 1600,
+            delay: 300,
+            ease: 'outQuad',
+        });
+    });
+
+    /**
+     * x-pop: pesan berhasil/gagal muncul dengan sedikit pantulan, lalu ikon
+     * centangnya tergambar.
+     */
+    Alpine.directive('pop', (el) => {
+        if (prefersReducedMotion()) {
+            return;
+        }
+
+        animate(el, {
+            opacity: [0, 1],
+            translateY: [-8, 0],
+            scale: [0.98, 1],
+            duration: 450,
+            ease: 'outBack(2)',
+        });
+
+        const path = el.querySelector('svg path');
+        if (path?.getTotalLength) {
+            const length = path.getTotalLength();
+            path.style.strokeDasharray = length;
+            animate(path, { strokeDashoffset: [length, 0], duration: 500, delay: 200, ease: 'outQuad' });
+        }
+    });
+
+    /**
+     * x-progress: jalur status pesanan Diproses, Siap diambil, Selesai.
+     * Isian jalur bergerak ke langkah sekarang; kalau status naik saat halaman
+     * terbuka (dari wire:poll), titik langkah barunya berdenyut.
+     */
+    Alpine.directive('progress', (el, _, { cleanup }) => {
+        const fill = el.querySelector('[data-progress-fill]');
+        const steps = el.querySelectorAll('[data-progress-step]');
+        const lastStep = Math.max(steps.length - 1, 1);
+        const widthFor = (step) => `${(step / lastStep) * 100}%`;
+        const initial = Number(el.dataset.value ?? 0);
+
+        if (prefersReducedMotion()) {
+            fill.style.width = widthFor(initial);
+        } else {
+            fill.style.width = '0%';
+            animate(fill, { width: widthFor(initial), duration: 900, delay: 150, ease: 'outExpo' });
+        }
+
+        const stop = watchValue(el, (from, to) => {
+            if (prefersReducedMotion()) {
+                fill.style.width = widthFor(to);
+
+                return;
+            }
+
+            animate(fill, { width: [widthFor(from), widthFor(to)], duration: 800, ease: 'outExpo' });
+
+            const dot = steps[to];
+            if (dot && to > from) {
+                animate(dot, { scale: [1, 1.8, 1], duration: 700, delay: 350, ease: 'outElastic(1, .5)' });
+            }
+        });
+
+        cleanup(stop);
+    });
+
+    /**
+     * x-saved: baris menu sempat menyala hijau saat stoknya berubah, sebagai
+     * tanda bahwa angka itu yang baru saja disimpan.
+     */
+    Alpine.directive('saved', (el, _, { cleanup }) => {
+        const stop = watchValue(el, () => {
+            if (prefersReducedMotion()) {
+                return;
+            }
+
+            animate(el, {
+                backgroundColor: ['rgba(46, 125, 79, 0.16)', 'rgba(46, 125, 79, 0)'],
+                duration: 1400,
+                ease: 'outQuad',
+            });
+        });
+
+        cleanup(stop);
+    });
 
     /**
      * x-deal: kartu booth "dibagikan" satu per satu seperti nampan di meja kantin.

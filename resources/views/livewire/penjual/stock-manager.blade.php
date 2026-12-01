@@ -19,7 +19,7 @@
         @else
             <ul class="divide-y divide-line border-y border-line">
                 @foreach ($items as $item)
-                    <li wire:key="item-{{ $item->id }}" class="py-3">
+                    <li wire:key="item-{{ $item->id }}" x-data x-saved data-value="{{ $item->stock_qty }}" class="-mx-3 rounded-md px-3 py-3">
                         <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
                             <div class="flex min-w-0 flex-1 items-center gap-3">
                                 <button type="button" wire:click="$set('editingItem', {{ $item->id }})"

@@ -46,7 +46,7 @@
                     $buyer = $order->buyer;
                     $total = $order->orderItems->sum(fn ($line) => $line->qty * $line->price_at_order);
                 @endphp
-                <x-card wire:key="order-{{ $order->id }}" class="space-y-3 {{ $order->status === 'diproses' ? 'border-warning/40' : '' }}">
+                <x-card wire:key="order-{{ $order->id }}" x-data x-arrive class="space-y-3 {{ $order->status === 'diproses' ? 'border-warning/40' : '' }}">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-baseline gap-x-2">

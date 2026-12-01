@@ -144,6 +144,21 @@ class SasRequirementsTest extends TestCase
             ->call('resetPassword', $otherAdmin->id);
     }
 
+    public function test_order_history_shows_active_orders_with_status_track(): void
+    {
+        $buyer = User::factory()->create(['role' => 'pembeli', 'credit_score' => 100]);
+        $order = $this->placeOrderFor($buyer);
+        $order->update(['status' => 'siap']);
+
+        $this->actingAs($buyer)
+            ->get(route('orders.history'))
+            ->assertOk()
+            ->assertSee('Sedang berjalan')
+            ->assertSee('data-progress-fill', false)
+            ->assertSee('data-value="1"', false)
+            ->assertSee('Warung Uji');
+    }
+
     public function test_an_order_can_only_be_reported_once(): void
     {
         $buyer = User::factory()->create(['role' => 'pembeli', 'credit_score' => 100]);
