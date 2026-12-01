@@ -9,7 +9,15 @@
         <x-page-header class="min-w-0 flex-1" :title="$booth->name" :description="$booth->description" />
     </div>
 
+    @php $orderingClosed = empty($timeSlots); @endphp
+
     <div class="mt-6 space-y-3">
+        @if ($orderingClosed)
+            <div class="rounded-lg border border-sun/50 bg-sun-soft px-4 py-3 text-sm text-sun-ink" role="status">
+                <p class="font-semibold">Pemesanan hari ini sudah ditutup</p>
+                <p class="mt-0.5">Semua jam ambil hari ini sudah lewat. Menu tetap bisa dilihat, dan pemesanan dibuka lagi besok pagi.</p>
+            </div>
+        @endif
         @error('order')
             <p class="rounded-md bg-danger-soft px-4 py-3 text-sm font-medium text-danger" role="alert">{{ $message }}</p>
         @enderror
@@ -18,7 +26,7 @@
         @enderror
     </div>
 
-    <form wire:submit="placeOrder" class="mt-4 grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_22rem]">
+    <form wire:submit="placeOrder" class="mt-4 grid grid-cols-1 items-start gap-8 {{ $orderingClosed ? '' : 'lg:grid-cols-[1fr_22rem]' }}">
         {{-- Menu --}}
         <section aria-labelledby="menu-title">
             <h2 id="menu-title" class="mb-2 font-semibold text-ink">Menu</h2>
@@ -51,7 +59,7 @@
                                 @endif
                             </div>
 
-                            @unless ($soldOut)
+                            @unless ($soldOut || $orderingClosed)
                                 <div class="flex shrink-0 items-center rounded-md border {{ $qty > 0 ? 'border-accent/40 bg-accent-soft' : 'border-line-strong' }}" role="group" aria-label="Jumlah {{ $item->name }}">
                                     <button type="button" wire:click="$set('quantities.{{ $item->id }}', {{ max(0, $qty - 1) }})" @disabled($qty <= 0)
                                         class="flex h-9 w-9 items-center justify-center text-ink-muted hover:bg-surface-hover disabled:opacity-40" aria-label="Kurangi">
@@ -71,7 +79,7 @@
         </section>
 
         {{-- Ringkasan & jam ambil --}}
-        <aside id="ringkasan" aria-labelledby="summary-title" class="lg:sticky lg:top-20">
+        <aside id="ringkasan" aria-labelledby="summary-title" class="lg:sticky lg:top-20 {{ $orderingClosed ? 'hidden' : '' }}">
             <x-card class="border-t-4 {{ $booth->tray['soft'] }}">
                 @if (empty($timeSlots))
                     <p class="font-semibold text-ink">Pemesanan sudah ditutup</p>

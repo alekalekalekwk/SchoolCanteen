@@ -33,7 +33,7 @@
                             <span class="whitespace-nowrap font-medium text-ink tabular-nums">{{ $slot->label }}</span>
                             <div class="flex shrink-0">
                                 <x-button variant="ghost" size="sm" wire:click="edit({{ $slot->id }})">Ubah</x-button>
-                                <x-button variant="ghost" size="sm" class="hover:text-danger" wire:click="delete({{ $slot->id }})"
+                                <x-button variant="danger-ghost" size="sm" wire:click="delete({{ $slot->id }})"
                                     wire:confirm="Hapus slot {{ $slot->label }}?">Hapus</x-button>
                             </div>
                         </li>

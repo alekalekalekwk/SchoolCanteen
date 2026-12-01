@@ -17,7 +17,7 @@
         $ready = $orders->where('status', 'siap');
         $done = $orders->where('status', 'selesai');
         $groups = [
-            ['Perlu dibuat', $pending, 'Tidak ada pesanan yang perlu dibuat.'],
+            ['Perlu dibuat', $pending, 'Belum ada pesanan baru. Pesanan dari siswa muncul di sini otomatis.'],
             ['Menunggu diambil', $ready, 'Tidak ada pesanan yang menunggu diambil.'],
         ];
     @endphp

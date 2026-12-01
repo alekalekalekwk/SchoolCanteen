@@ -24,7 +24,7 @@
     <dl class="grid grid-cols-3 divide-x divide-line border-y border-line">
         <div class="py-4 pr-4">
             <dt class="text-xs text-ink-faint">Omzet</dt>
-            <dd x-data x-count data-prefix="Rp " data-value="{{ $totalRevenue }}" class="figure mt-1 text-2xl font-bold text-accent sm:text-3xl">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</dd>
+            <dd x-data x-count data-prefix="Rp " data-value="{{ $totalRevenue }}" class="figure mt-1 break-words text-lg font-bold text-accent sm:text-3xl">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</dd>
         </div>
         <div class="px-4 py-4">
             <dt class="text-xs text-ink-faint">Terjual</dt>

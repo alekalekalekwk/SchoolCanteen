@@ -7,11 +7,12 @@ $variantClasses = match ($variant) {
     'secondary' => 'bg-surface text-ink border border-line-strong hover:bg-surface-subtle',
     'danger' => 'bg-surface text-danger border border-danger/30 hover:bg-danger-soft',
     'ghost' => 'bg-transparent text-ink-muted hover:bg-surface-hover hover:text-ink',
+    'danger-ghost' => 'bg-transparent text-danger hover:bg-danger-soft',
     default => 'bg-accent text-white hover:bg-accent-hover',
 };
 
 $sizeClasses = match ($size) {
-    'sm' => 'px-2.5 py-1 text-xs',
+    'sm' => 'min-h-8 px-2.5 py-1.5 text-xs',
     'lg' => 'px-5 py-3 text-base',
     default => 'px-3.5 py-2 text-sm',
 };

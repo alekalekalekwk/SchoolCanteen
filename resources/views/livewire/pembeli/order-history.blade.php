@@ -3,9 +3,19 @@
 
     <x-page-header title="Pesanan Saya" description="Status pesanan diperbarui otomatis. Ambil pesanan saat statusnya Siap diambil.">
         <x-slot:actions>
-            <div class="rounded-md border px-4 py-2 text-right {{ $score < 50 ? 'border-danger/30 bg-danger-soft' : 'border-line' }}">
-                <p class="text-xs {{ $score < 50 ? 'text-danger' : 'text-ink-faint' }}">Skor kredit</p>
-                <p x-data x-count data-value="{{ $score }}" class="figure text-2xl font-bold {{ $score < 50 ? 'text-danger' : 'text-ink' }}">{{ $score }}</p>
+            @php
+                $scoreTone = $score < 50 ? 'danger' : ($score < 80 ? 'warning' : 'success');
+                $scoreBar = ['danger' => 'bg-danger', 'warning' => 'bg-sun', 'success' => 'bg-success'][$scoreTone];
+                $scoreText = ['danger' => 'text-danger', 'warning' => 'text-warning', 'success' => 'text-success'][$scoreTone];
+            @endphp
+            <div class="w-full rounded-lg border px-4 py-3 sm:w-56 {{ $score < 50 ? 'border-danger/30 bg-danger-soft' : 'border-line bg-surface' }}">
+                <div class="flex items-baseline justify-between gap-3">
+                    <p class="text-xs text-ink-faint">Skor kredit</p>
+                    <p class="figure text-2xl font-bold {{ $scoreText }}"><span x-data x-count data-value="{{ $score }}">{{ $score }}</span><span class="text-sm font-medium text-ink-faint">/100</span></p>
+                </div>
+                <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-hover" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $score }}" aria-label="Skor kredit">
+                    <div class="h-full rounded-full {{ $scoreBar }}" style="width: {{ max(0, min(100, $score)) }}%"></div>
+                </div>
             </div>
         </x-slot:actions>
     </x-page-header>
@@ -24,7 +34,7 @@
         $orders = $tabs[$tab][1] ?? collect();
     @endphp
 
-    <div class="flex gap-1 overflow-x-auto border-b border-line" role="tablist">
+    <div class="scrollbar-none flex gap-1 overflow-x-auto border-b border-line" role="tablist">
         @foreach ($tabs as $key => [$label, $tabOrders])
             <button type="button" role="tab" aria-selected="{{ $tab === $key ? 'true' : 'false' }}" wire:click="$set('tab', '{{ $key }}')"
                 class="-mb-px flex items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition-colors {{ $tab === $key ? 'border-accent text-ink' : 'border-transparent text-ink-muted hover:text-ink' }}">
@@ -40,7 +50,7 @@
                 {{ $tab === 'selesai' ? 'Belum ada pesanan yang selesai.' : 'Tidak ada pesanan di sini.' }}
             </p>
             @if ($tab !== 'selesai')
-                <a href="{{ route('dashboard') }}" wire:navigate class="mt-2 inline-block text-sm font-medium text-accent hover:underline">Pesan makanan</a>
+                <a href="{{ route('dashboard') }}" wire:navigate class="link-button link-button-primary mt-4">Pilih booth</a>
             @endif
         </div>
     @else

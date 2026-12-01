@@ -57,6 +57,10 @@
         letter-spacing: -0.01em;
     }
 
+    a:focus-visible {
+        @apply rounded-sm outline-2 outline-offset-2 outline-accent;
+    }
+
     [x-cloak] {
         display: none !important;
     }
@@ -104,6 +108,28 @@
 
     .data-table thead th {
         @apply bg-surface-subtle;
+    }
+
+    /* Tab dan baris yang bisa digeser di HP tanpa memperlihatkan scrollbar. */
+    .scrollbar-none {
+        scrollbar-width: none;
+    }
+
+    .scrollbar-none::-webkit-scrollbar {
+        display: none;
+    }
+
+    /* Tautan yang tampil sebagai tombol (unduh, navigasi), sama dengan x-button. */
+    .link-button {
+        @apply inline-flex min-h-9 items-center justify-center rounded-md px-3.5 py-2 text-sm font-medium transition-colors;
+    }
+
+    .link-button-primary {
+        @apply bg-accent text-white hover:bg-accent-hover;
+    }
+
+    .link-button-secondary {
+        @apply border border-line-strong bg-surface text-ink hover:bg-surface-subtle;
     }
 
     /* Angka besar (total, statistik) memakai font judul supaya terasa sebagai angka utama. */

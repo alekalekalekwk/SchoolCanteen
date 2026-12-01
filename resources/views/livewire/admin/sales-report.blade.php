@@ -22,22 +22,22 @@
         </div>
         <div class="flex gap-2 sm:ml-auto">
             <a href="{{ route('admin.sales.pdf', $exportQuery) }}"
-                class="inline-flex items-center rounded-md border border-line-strong bg-surface px-3.5 py-2 text-sm font-medium text-ink hover:bg-surface-subtle">Unduh PDF</a>
+                class="link-button link-button-secondary">Unduh PDF</a>
             <a href="{{ route('admin.sales.excel', $exportQuery) }}"
-                class="inline-flex items-center rounded-md bg-accent px-3.5 py-2 text-sm font-medium text-white hover:bg-accent-hover">Unduh Excel</a>
+                class="link-button link-button-primary">Unduh Excel</a>
         </div>
     </div>
 
-    <dl class="grid grid-cols-3 divide-x divide-line border-y border-line">
-        <div class="py-3 pr-3">
+    <dl class="grid grid-cols-1 divide-y divide-line border-y border-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div class="py-3 sm:pr-3">
             <dt class="text-xs text-ink-faint">Pesanan</dt>
             <dd x-data x-count data-value="{{ $orders->count() }}" class="figure text-2xl font-bold text-ink">{{ $orders->count() }}</dd>
         </div>
-        <div class="px-3 py-3">
+        <div class="py-3 sm:px-3">
             <dt class="text-xs text-ink-faint">Total pendapatan</dt>
             <dd x-data x-count data-prefix="Rp " data-value="{{ $grandTotal }}" class="figure text-2xl font-bold text-accent">Rp {{ number_format($grandTotal, 0, ',', '.') }}</dd>
         </div>
-        <div class="py-3 pl-3">
+        <div class="py-3 sm:pl-3">
             <dt class="text-xs text-ink-faint">Sudah dibayar</dt>
             <dd x-data x-count data-prefix="Rp " data-value="{{ $paidTotal }}" class="figure text-2xl font-bold text-success">Rp {{ number_format($paidTotal, 0, ',', '.') }}</dd>
         </div>

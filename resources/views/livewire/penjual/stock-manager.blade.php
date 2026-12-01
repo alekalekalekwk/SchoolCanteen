@@ -19,7 +19,7 @@
         @else
             <ul class="divide-y divide-line border-y border-line">
                 @foreach ($items as $item)
-                    <li wire:key="item-{{ $item->id }}" x-data x-saved data-value="{{ $item->stock_qty }}" class="-mx-3 rounded-md px-3 py-3">
+                    <li wire:key="item-{{ $item->id }}" x-data x-saved data-value="{{ $item->stock_qty }}" class="py-3">
                         <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
                             <div class="flex min-w-0 flex-1 items-center gap-3">
                                 <button type="button" wire:click="$set('editingItem', {{ $item->id }})"
@@ -47,13 +47,13 @@
                                 </div>
                             </div>
 
-                            <div class="flex items-center gap-2">
+                            <div class="flex flex-wrap items-center gap-2">
                                 <label for="stock-{{ $item->id }}" class="text-sm text-ink-faint">Stok</label>
                                 <input id="stock-{{ $item->id }}" type="number" inputmode="numeric" min="0" wire:model="stock.{{ $item->id }}"
                                     wire:keydown.enter="saveStock({{ $item->id }})" class="field w-20 text-center tabular-nums">
                                 <x-button variant="secondary" wire:click="saveStock({{ $item->id }})">Simpan</x-button>
                                 <x-button variant="ghost" size="sm" wire:click="editDetails({{ $item->id }})">Ubah</x-button>
-                                <x-button variant="ghost" size="sm" class="hover:text-danger" wire:click="deleteMenuItem({{ $item->id }})"
+                                <x-button variant="danger-ghost" size="sm" wire:click="deleteMenuItem({{ $item->id }})"
                                     wire:confirm="Hapus menu {{ $item->name }}?">Hapus</x-button>
                             </div>
                         </div>
