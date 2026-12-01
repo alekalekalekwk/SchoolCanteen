@@ -1,83 +1,105 @@
 <div class="space-y-6">
-    <div class="flex justify-between items-center">
-        <div>
-            <h1 class="text-3xl font-bold font-heading text-black">Overview Credit Reports</h1>
-            <p class="text-sm text-gray-600 font-sans mt-1">Daftar laporan pelanggaran siswa dan pembatalan penalti skor kredit.</p>
-        </div>
+    <x-page-header title="Laporan Pelanggaran"
+        description="Laporan dari penjual terhadap siswa. Membatalkan laporan akan mengembalikan skor kredit siswa." />
+
+    <x-flash />
+
+    <div class="flex items-center gap-2">
+        <label for="status-filter" class="text-sm text-ink-faint">Status</label>
+        <select id="status-filter" wire:model.live="statusFilter" class="field w-44">
+            <option value="semua">Semua</option>
+            <option value="aktif">Aktif</option>
+            <option value="dibatalkan">Dibatalkan</option>
+        </select>
     </div>
 
-    @if (session()->has('success'))
-        <div class="p-4 bg-[#E3EFE7] text-[#3B7A57] rounded-xl font-medium flex items-center gap-2">
-            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-            </svg>
-            <span>{{ session('success') }}</span>
-        </div>
-    @endif
+    @php $activeCount = $reports->where('status', 'aktif')->count(); @endphp
+    <p class="text-sm text-ink-muted">
+        <span class="font-medium text-ink tabular-nums">{{ $activeCount }}</span> laporan aktif dari
+        <span class="tabular-nums">{{ $reports->count() }}</span> laporan.
+    </p>
 
-    <x-card class="p-0 overflow-hidden">
-        <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-[#FBF3E4]">
-                <thead class="bg-gray-50/80">
+    @if ($reports->isEmpty())
+        <x-card variant="subtle" class="py-10 text-center">
+            <p class="text-sm text-ink-muted">Belum ada laporan pelanggaran.</p>
+        </x-card>
+    @else
+        {{-- Tabel untuk layar lebar --}}
+        <div class="hidden overflow-x-auto border-y border-line md:block">
+            <table class="data-table">
+                <thead>
                     <tr>
-                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">ID</th>
-                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Siswa (NIS)</th>
-                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Pelapor</th>
-                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Order</th>
-                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Alasan</th>
-                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
-                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Deduction</th>
-                        <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Aksi</th>
+                        <th>Siswa</th>
+                        <th>Pelapor</th>
+                        <th>Order</th>
+                        <th>Alasan</th>
+                        <th>Status</th>
+                        <th class="text-right">Potongan</th>
+                        <th><span class="sr-only">Aksi</span></th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-[#FBF3E4] bg-white">
-                    @forelse ($reports as $report)
-                        <tr class="hover:bg-brand-sage/5 transition-colors">
-                            <td class="px-6 py-4 whitespace-nowrap text-sm font-heading font-bold text-black tabular-nums">
-                                #{{ $report->id }}
+                <tbody>
+                    @foreach ($reports as $report)
+                        <tr wire:key="report-{{ $report->id }}">
+                            <td>
+                                <div class="whitespace-nowrap font-medium text-ink">{{ $report->reportedUser->name }}</div>
+                                <div class="text-xs text-ink-faint tabular-nums">{{ $report->reportedUser->nis ?? 'Tanpa NIS' }}</div>
                             </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <div class="text-sm font-semibold text-black">{{ $report->reportedUser->name }}</div>
-                                <div class="text-xs text-gray-500 tabular-nums">{{ $report->reportedUser->nis ?? 'No NIS' }}</div>
+                            <td class="text-ink-muted">{{ $report->reporter->name }}</td>
+                            <td class="text-ink-muted tabular-nums">{{ $report->order ? '#'.$report->order->id : '-' }}</td>
+                            <td class="max-w-xs">
+                                <p class="line-clamp-2 text-ink-muted" title="{{ $report->reason }}">{{ $report->reason }}</p>
                             </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
-                                {{ $report->reporter->name }}
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm font-heading font-semibold text-black tabular-nums">
-                                {{ $report->order ? '#' . $report->order->id : '-' }}
-                            </td>
-                            <td class="px-6 py-4 text-sm text-gray-600 max-w-xs truncate" title="{{ $report->reason }}">
-                                {{ $report->reason }}
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
+                            <td>
                                 @if ($report->status === 'aktif')
-                                    <x-badge variant="danger">aktif</x-badge>
+                                    <x-badge variant="danger">Aktif</x-badge>
                                 @else
-                                    <x-badge variant="success">dibatalkan</x-badge>
+                                    <x-badge>Dibatalkan</x-badge>
                                 @endif
                             </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-[#A63D2F] tabular-nums">
+                            <td class="text-right font-medium tabular-nums {{ $report->status === 'aktif' ? 'text-danger' : 'text-ink-faint line-through' }}">
                                 -{{ $report->score_deduction }}
                             </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm">
+                            <td class="text-right">
                                 @if ($report->status === 'aktif')
-                                    <x-button variant="danger" wire:click="cancelReport({{ $report->id }})">
-                                        Batalkan Laporan
+                                    <x-button variant="secondary" size="sm" wire:click="cancelReport({{ $report->id }})"
+                                        wire:confirm="Batalkan laporan ini dan kembalikan {{ $report->score_deduction }} poin ke {{ $report->reportedUser->name }}?">
+                                        Batalkan
                                     </x-button>
-                                @else
-                                    <span class="text-xs text-gray-400 font-medium">Selesai</span>
                                 @endif
                             </td>
                         </tr>
-                    @empty
-                        <tr>
-                            <td colspan="8" class="px-6 py-12 text-center text-gray-500 font-heading">
-                                Belum ada laporan pelanggaran tercatat.
-                            </td>
-                        </tr>
-                    @endforelse
+                    @endforeach
                 </tbody>
             </table>
         </div>
-    </x-card>
+
+        {{-- Daftar untuk HP --}}
+        <ul class="divide-y divide-line border-y border-line md:hidden">
+            @foreach ($reports as $report)
+                <li wire:key="report-m-{{ $report->id }}" class="space-y-2 py-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="font-medium text-ink">{{ $report->reportedUser->name }}</p>
+                            <p class="text-xs text-ink-faint">
+                                Dilaporkan {{ $report->reporter->name }}{{ $report->order ? ' · Order #'.$report->order->id : '' }}
+                            </p>
+                        </div>
+                        @if ($report->status === 'aktif')
+                            <x-badge variant="danger">Aktif -{{ $report->score_deduction }}</x-badge>
+                        @else
+                            <x-badge>Dibatalkan</x-badge>
+                        @endif
+                    </div>
+                    <p class="text-sm text-ink-muted">{{ $report->reason }}</p>
+                    @if ($report->status === 'aktif')
+                        <x-button variant="secondary" size="sm" wire:click="cancelReport({{ $report->id }})"
+                            wire:confirm="Batalkan laporan ini dan kembalikan {{ $report->score_deduction }} poin ke {{ $report->reportedUser->name }}?">
+                            Batalkan laporan
+                        </x-button>
+                    @endif
+                </li>
+            @endforeach
+        </ul>
+    @endif
 </div>

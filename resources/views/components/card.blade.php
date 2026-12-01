@@ -1,12 +1,12 @@
-@props(['variant' => 'white'])
+@props(['variant' => 'default', 'padding' => true])
 
 @php
-$classes = match($variant) {
-    'orange' => 'bg-[#F4782A] text-white border border-[#FBF3E4]/40 rounded-2xl p-6 shadow-sm',
-    default => 'bg-white border-1.5 border-[#FBF3E4] rounded-2xl p-6 transition-all hover:border-[#F4782A]',
+$classes = match ($variant) {
+    'subtle' => 'bg-surface-subtle border border-line rounded-lg',
+    default => 'bg-surface border border-line rounded-lg',
 };
 @endphp
 
-<div {{ $attributes->merge(['class' => $classes]) }}>
+<div {{ $attributes->merge(['class' => $classes.($padding ? ' p-5' : '')]) }}>
     {{ $slot }}
 </div>

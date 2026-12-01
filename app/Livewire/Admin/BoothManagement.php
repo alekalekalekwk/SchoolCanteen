@@ -5,19 +5,22 @@ namespace App\Livewire\Admin;
 use App\Models\Booth;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
-use Livewire\Component;
 use Livewire\Attributes\Layout;
+use Livewire\Component;
 
 #[Layout('components.layouts.app')]
 class BoothManagement extends Component
 {
     // Booth form
     public $name = '';
+
     public $description = '';
+
     public $owner_id = '';
 
     // New Seller form
     public $seller_name = '';
+
     public $seller_email = '';
 
     // Edit mode
@@ -92,6 +95,27 @@ class BoothManagement extends Component
 
         $this->cancelEdit();
         session()->flash('success', 'Data booth berhasil diperbarui.');
+    }
+
+    public function deleteBooth(int $boothId): void
+    {
+        abort_unless(auth()->user()?->role === 'admin', 403);
+
+        $booth = Booth::withCount('orders')->findOrFail($boothId);
+
+        if ($booth->orders_count > 0) {
+            session()->flash('error', "Booth {$booth->name} sudah punya riwayat pesanan, jadi tidak bisa dihapus.");
+
+            return;
+        }
+
+        $booth->delete();
+
+        if ($this->editingBoothId === $boothId) {
+            $this->cancelEdit();
+        }
+
+        session()->flash('success', 'Booth berhasil dihapus.');
     }
 
     public function cancelEdit()

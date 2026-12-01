@@ -3,19 +3,22 @@
 namespace App\Livewire\Admin;
 
 use App\Models\CreditReport;
-use Illuminate\Support\Facades\Auth;
-use Livewire\Component;
-use Livewire\Attributes\Layout;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Livewire\Attributes\Layout;
+use Livewire\Component;
 
 #[Layout('components.layouts.app')]
 class ReportOverview extends Component
 {
     use AuthorizesRequests;
 
+    public string $statusFilter = 'semua';
+
     public function render()
     {
         $reports = CreditReport::with(['reportedUser', 'reporter', 'order'])
+            ->when(in_array($this->statusFilter, ['aktif', 'dibatalkan'], true),
+                fn ($query) => $query->where('status', $this->statusFilter))
             ->orderByDesc('created_at')
             ->get();
 

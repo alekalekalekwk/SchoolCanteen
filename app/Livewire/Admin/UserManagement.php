@@ -3,27 +3,48 @@
 namespace App\Livewire\Admin;
 
 use App\Models\User;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Database\QueryException;
-use Livewire\Component;
+use Illuminate\Support\Facades\Hash;
 use Livewire\Attributes\Layout;
+use Livewire\Component;
 
 #[Layout('components.layouts.app')]
 class UserManagement extends Component
 {
     // Form fields
     public $name = '';
+
     public $email = '';
+
     public $nis = '';
-    
+
     // Edit mode
     public $editingUserId = null;
+
     public $edit_name = '';
+
     public $edit_nis = '';
+
+    // Filter & urutan
+    public string $search = '';
+
+    public string $sortBy = 'name';
 
     public function render()
     {
-        $students = User::where('role', 'pembeli')->orderBy('name')->get();
+        $sortColumn = in_array($this->sortBy, ['name', 'credit_score', 'created_at'], true) ? $this->sortBy : 'name';
+        $sortDirection = $sortColumn === 'name' ? 'asc' : 'desc';
+
+        $students = User::where('role', 'pembeli')
+            ->when(trim($this->search) !== '', function ($query) {
+                $keyword = '%'.trim($this->search).'%';
+                $query->where(fn ($q) => $q->where('name', 'like', $keyword)
+                    ->orWhere('email', 'like', $keyword)
+                    ->orWhere('nis', 'like', $keyword));
+            })
+            ->orderBy($sortColumn, $sortDirection)
+            ->get();
+
         return view('livewire.admin.user-management', compact('students'));
     }
 
@@ -54,7 +75,7 @@ class UserManagement extends Component
 
     public function editUser($userId)
     {
-        $user = User::findOrFail($userId);
+        $user = User::where('role', 'pembeli')->findOrFail($userId);
         $this->editingUserId = $user->id;
         $this->edit_name = $user->name;
         $this->edit_nis = $user->nis;
@@ -69,11 +90,11 @@ class UserManagement extends Component
     {
         $this->validate([
             'edit_name' => 'required|string|max:255',
-            'edit_nis' => 'nullable|string|unique:users,nis,' . $this->editingUserId,
+            'edit_nis' => 'nullable|string|unique:users,nis,'.$this->editingUserId,
         ]);
 
         try {
-            $user = User::findOrFail($this->editingUserId);
+            $user = User::where('role', 'pembeli')->findOrFail($this->editingUserId);
             $user->update([
                 'name' => $this->edit_name,
                 'nis' => $this->edit_nis ?: null,
@@ -86,9 +107,33 @@ class UserManagement extends Component
         }
     }
 
+    public function deleteUser(int $userId): void
+    {
+        abort_unless(auth()->user()?->role === 'admin', 403);
+
+        $user = User::where('role', 'pembeli')->withCount('orders')->findOrFail($userId);
+
+        if ($user->orders_count > 0) {
+            session()->flash('error', "{$user->name} sudah punya riwayat pesanan, jadi akunnya tidak bisa dihapus.");
+
+            return;
+        }
+
+        $user->delete();
+
+        if ($this->editingUserId === $userId) {
+            $this->cancelEdit();
+        }
+
+        session()->flash('success', 'Akun siswa berhasil dihapus.');
+    }
+
     public function resetPassword($userId)
     {
-        $user = User::findOrFail($userId);
+        abort_unless(auth()->user()?->role === 'admin', 403);
+
+        // Hanya akun siswa yang boleh direset dari halaman ini.
+        $user = User::where('role', 'pembeli')->findOrFail($userId);
         $user->update([
             'password' => Hash::make('password'),
         ]);

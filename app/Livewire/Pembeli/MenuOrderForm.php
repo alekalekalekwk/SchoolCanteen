@@ -3,21 +3,24 @@
 namespace App\Livewire\Pembeli;
 
 use App\Models\Booth;
+use App\Models\MenuItem;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\TimeSlot;
 use App\Models\ScheduleSetting;
-use App\Models\MenuItem;
-use Livewire\Component;
-use Livewire\Attributes\Layout;
+use App\Models\TimeSlot;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Layout;
+use Livewire\Component;
 
 #[Layout('components.layouts.app')]
 class MenuOrderForm extends Component
 {
     public Booth $booth;
+
     public $pickup_time = '';
+
     public array $quantities = [];
 
     public function getTotalPriceProperty()
@@ -26,9 +29,12 @@ class MenuOrderForm extends Component
         foreach ($this->quantities as $id => $qty) {
             if ($qty > 0) {
                 $item = $this->booth->menuItems->find($id);
-                if ($item) $total += ($item->price * $qty);
+                if ($item) {
+                    $total += ($item->price * $qty);
+                }
             }
         }
+
         return $total;
     }
 
@@ -43,14 +49,14 @@ class MenuOrderForm extends Component
     public function getTimeSlotsProperty()
     {
         $isOverride = ScheduleSetting::value('override_active') ?? false;
-        $type = $isOverride ? 'override' : (\Carbon\Carbon::now()->isMonday() ? 'senin' : 'reguler');
+        $type = $isOverride ? 'override' : (Carbon::now()->isMonday() ? 'senin' : 'reguler');
 
         $slots = TimeSlot::where('type', $type)
             ->orderBy('sort_order')
             ->orderBy('start_time')
             ->get();
 
-        $currentTime = \Carbon\Carbon::now()->format('H:i:s');
+        $currentTime = Carbon::now()->format('H:i:s');
 
         $result = [];
         foreach ($slots as $slot) {
@@ -58,7 +64,9 @@ class MenuOrderForm extends Component
                 $result[$slot->start_time] = $slot->label;
             }
         }
-        return $result;    }
+
+        return $result;
+    }
 
     public function placeOrder()
     {
@@ -68,16 +76,18 @@ class MenuOrderForm extends Component
             'quantities.*' => 'integer|min:0',
         ]);
 
-        if ($this->pickup_time <= \Carbon\Carbon::now()->format('H:i:s')) {
+        if ($this->pickup_time <= Carbon::now()->format('H:i:s')) {
             $this->addError('pickup_time', 'Jam yang dipilih sudah lewat, silakan pilih ulang.');
+
             return;
         }
 
         // Filter items with qty > 0
-        $orderedItems = array_filter($this->quantities, fn($qty) => $qty > 0);
+        $orderedItems = array_filter($this->quantities, fn ($qty) => $qty > 0);
 
         if (empty($orderedItems)) {
             $this->addError('quantities', 'Pilih minimal 1 menu untuk dipesan.');
+
             return;
         }
 
@@ -87,8 +97,8 @@ class MenuOrderForm extends Component
                 foreach ($orderedItems as $itemId => $qty) {
                     $menuItem = MenuItem::where('id', $itemId)->lockForUpdate()->first();
 
-                    if (!$menuItem) {
-                        throw new \Exception("Menu tidak ditemukan.");
+                    if (! $menuItem) {
+                        throw new \Exception('Menu tidak ditemukan.');
                     }
 
                     if ($menuItem->stock_qty < $qty) {
@@ -105,7 +115,7 @@ class MenuOrderForm extends Component
                     'payment_status' => 'belum_bayar',
                 ]);
 
-                // Create Order Items and decrease stock
+                // Stok menu_items dipotong oleh trigger trg_order_items_after_insert
                 foreach ($orderedItems as $itemId => $qty) {
                     $menuItem = MenuItem::find($itemId);
 
@@ -116,11 +126,11 @@ class MenuOrderForm extends Component
                         'price_at_order' => $menuItem->price,
                     ]);
 
-                    $menuItem->decrement('stock_qty', $qty);
                 }
             });
 
             session()->flash('success', 'Pesanan berhasil dibuat! Silakan ambil pada jam yang ditentukan.');
+
             return redirect()->route('dashboard');
 
         } catch (\Exception $e) {

@@ -1,14 +1,22 @@
-@props(['type' => 'button', 'variant' => 'primary'])
+@props(['type' => 'button', 'variant' => 'primary', 'size' => 'md'])
 
 @php
-$classes = match($variant) {
-    'secondary' => 'bg-white text-[#3C8DB3] border-1.5 border-[#3C8DB3] hover:border-[#F4782A] hover:text-[#F4782A] font-heading font-bold rounded-xl px-5 py-2.5 text-sm transition-all focus:outline-none cursor-pointer',
-    'danger' => 'bg-[#A63D2F] text-white hover:bg-[#8B3226] font-heading font-bold rounded-xl px-5 py-2.5 text-sm transition-all focus:outline-none cursor-pointer shadow-sm',
-    'ghost' => 'bg-transparent text-gray-700 hover:bg-gray-100 font-heading font-bold rounded-xl px-4 py-2 text-sm transition-all focus:outline-none cursor-pointer',
-    default => 'bg-[#F4782A] text-white hover:bg-[#E06A25] border border-[#FBF3E4] font-heading font-bold rounded-xl px-5 py-2.5 text-sm transition-all focus:outline-none cursor-pointer shadow-sm',
+$base = 'inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/30 disabled:opacity-50 disabled:cursor-not-allowed';
+
+$variantClasses = match ($variant) {
+    'secondary' => 'bg-surface text-ink border border-line-strong hover:bg-surface-subtle',
+    'danger' => 'bg-surface text-danger border border-danger/30 hover:bg-danger-soft',
+    'ghost' => 'bg-transparent text-ink-muted hover:bg-surface-hover hover:text-ink',
+    default => 'bg-accent text-white hover:bg-accent-hover',
+};
+
+$sizeClasses = match ($size) {
+    'sm' => 'px-2.5 py-1 text-xs',
+    'lg' => 'px-5 py-3 text-base',
+    default => 'px-3.5 py-2 text-sm',
 };
 @endphp
 
-<button type="{{ $type }}" {{ $attributes->merge(['class' => $classes]) }}>
+<button type="{{ $type }}" {{ $attributes->merge(['class' => "{$base} {$variantClasses} {$sizeClasses}"]) }}>
     {{ $slot }}
 </button>

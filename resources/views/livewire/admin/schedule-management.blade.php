@@ -1,84 +1,84 @@
-<div class="space-y-6">
-    <div class="flex justify-between items-center">
-        <div>
-            <h1 class="text-3xl font-bold font-heading text-black">Jadwal Jam Ambil</h1>
-            <p class="text-sm text-gray-600 font-sans mt-1">Atur jadwal istirahat siswa dan mode darurat.</p>
-        </div>
-    </div>
+<div class="space-y-8">
+    <x-page-header title="Jadwal Ambil"
+        description="Slot jam ambil pesanan. Senin dan hari biasa berjalan otomatis; jadwal darurat menggantikan keduanya saat diaktifkan." />
 
-    {{-- Toggle Override Panel --}}
-    <x-card class="flex items-center justify-between p-6 {{ $setting->override_active ? 'bg-[#F5E3DE] border-[#A63D2F]' : '' }}">
-        <div class="flex items-center gap-4">
-            @if($setting->override_active)
-                <x-badge variant="danger">DARURAT: Jadwal Override Sedang AKTIF</x-badge>
-                <p class="text-sm font-bold text-[#A63D2F]">Semua jadwal otomatis Senin & Reguler diabaikan.</p>
+    {{-- Status jadwal darurat --}}
+    <div class="flex flex-col gap-3 rounded-lg border px-5 py-4 sm:flex-row sm:items-center sm:justify-between {{ $setting->override_active ? 'border-danger/30 bg-danger-soft' : 'border-line bg-surface-subtle' }}">
+        <div>
+            @if ($setting->override_active)
+                <p class="font-semibold text-danger">Jadwal darurat sedang aktif</p>
+                <p class="text-sm text-danger">Siswa hanya bisa memilih slot di jadwal darurat. Jadwal Senin dan hari biasa diabaikan.</p>
             @else
-                <x-badge variant="neutral">Status Normal (Jadwal Senin/Reguler Aktif)</x-badge>
+                <p class="font-semibold text-ink">Jadwal normal</p>
+                <p class="text-sm text-ink-muted">Hari ini memakai jadwal {{ now()->isMonday() ? 'Senin' : 'hari biasa' }}.</p>
             @endif
         </div>
-        <x-button 
-            variant="{{ $setting->override_active ? 'secondary' : 'danger' }}" 
-            wire:click="toggleOverride"
-        >
-            {{ $setting->override_active ? 'Matikan Override / Kembali Normal' : 'Aktifkan Override Darurat' }}
+        <x-button variant="{{ $setting->override_active ? 'secondary' : 'danger' }}" wire:click="toggleOverride"
+            wire:confirm="{{ $setting->override_active ? 'Kembalikan ke jadwal normal?' : 'Aktifkan jadwal darurat? Semua siswa akan langsung memakai slot darurat.' }}">
+            {{ $setting->override_active ? 'Kembali ke jadwal normal' : 'Aktifkan jadwal darurat' }}
         </x-button>
-    </x-card>
+    </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        @foreach(['senin' => 'Jadwal Senin', 'reguler' => 'Jadwal Reguler', 'override' => 'Jadwal Override'] as $slotType => $label)
-            <x-card class="space-y-4 {{ $slotType == 'override' ? 'border-[#F4782A]' : '' }}">
-                <div class="flex justify-between items-center">
-                    <h2 class="font-bold text-lg font-heading">{{ $label }}</h2>
-                    <x-badge variant="neutral">
-                        {{ $slotType == 'senin' ? 'Berlaku tiap Senin' : ($slotType == 'reguler' ? 'Berlaku Sel-Jum' : 'Cadangan Darurat') }}
-                    </x-badge>
+    <div class="grid grid-cols-1 gap-8 md:grid-cols-3">
+        @foreach (['senin' => ['Senin', 'Berlaku setiap Senin'], 'reguler' => ['Hari biasa', 'Selasa sampai Jumat'], 'override' => ['Darurat', 'Dipakai saat diaktifkan']] as $slotType => [$label, $hint])
+            <section wire:key="slots-{{ $slotType }}" aria-labelledby="slots-{{ $slotType }}-title">
+                <div class="mb-2">
+                    <h2 id="slots-{{ $slotType }}-title" class="font-semibold text-ink">{{ $label }}</h2>
+                    <p class="text-xs text-ink-faint">{{ $hint }}</p>
                 </div>
 
-                <div class="space-y-2">
-                    @forelse($$slotType as $slot)
-                        <div class="flex justify-between p-3 border-b border-[#FBF3E4] text-sm">
-                            <span class="font-bold font-heading">{{ $slot->label }}</span>
-                            <div class="flex gap-3">
-                                <button wire:click="edit({{ $slot->id }})" class="text-blue-600 hover:text-blue-800">Edit</button>
-                                <button wire:click="delete({{ $slot->id }})" class="text-red-600 hover:text-red-800">Hapus</button>
+                <ul class="divide-y divide-line border-y border-line">
+                    @forelse ($$slotType as $slot)
+                        <li wire:key="slot-{{ $slot->id }}" class="flex items-center justify-between gap-2 py-2.5 {{ $editingId === $slot->id ? '-mx-2 rounded-md bg-accent-soft px-2' : '' }}">
+                            <span class="whitespace-nowrap font-medium text-ink tabular-nums">{{ $slot->label }}</span>
+                            <div class="flex shrink-0">
+                                <x-button variant="ghost" size="sm" wire:click="edit({{ $slot->id }})">Ubah</x-button>
+                                <x-button variant="ghost" size="sm" class="hover:text-danger" wire:click="delete({{ $slot->id }})"
+                                    wire:confirm="Hapus slot {{ $slot->label }}?">Hapus</x-button>
                             </div>
-                        </div>
+                        </li>
                     @empty
-                        <p class="text-sm text-gray-400 italic">Belum ada slot.</p>
+                        <li class="py-3 text-sm text-ink-faint">Belum ada slot.</li>
                     @endforelse
-                </div>
+                </ul>
 
-                <button wire:click="$set('type', '{{ $slotType }}')" class="w-full text-sm font-bold text-[#3C8DB3] hover:text-[#F4782A]">+ Tambah Slot</button>
-            </x-card>
+                <button type="button" wire:click="$set('type', '{{ $slotType }}')"
+                    class="mt-2 inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-ink-muted hover:bg-surface-hover hover:text-ink">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M12 5v14M5 12h14" /></svg>
+                    Tambah slot
+                </button>
+            </section>
         @endforeach
     </div>
 
-    {{-- Edit Form --}}
-    @if($type)
+    @if ($type)
+        @php $typeLabel = ['senin' => 'Senin', 'reguler' => 'hari biasa', 'override' => 'darurat'][$type] ?? $type; @endphp
         <x-card class="max-w-xl">
-            <h3 class="font-bold font-heading mb-4">{{ $editingId ? 'Edit Slot' : 'Tambah Slot Baru' }} ({{ strtoupper($type) }})</h3>
+            <h3 class="mb-4 font-semibold text-ink">{{ $editingId ? 'Ubah slot' : 'Slot baru' }} untuk jadwal {{ $typeLabel }}</h3>
             <form wire:submit="save" class="space-y-4">
-                <div class="grid grid-cols-3 gap-4">
+                <div class="grid grid-cols-3 gap-3">
                     <div>
-                        <label class="block text-xs font-bold uppercase mb-1">Mulai</label>
-                        <input type="time" wire:model="start_time" class="w-full border-gray-300 rounded-lg text-sm">
+                        <label for="slot-start" class="field-label">Mulai</label>
+                        <input id="slot-start" type="time" wire:model="start_time" class="field tabular-nums">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold uppercase mb-1">Selesai</label>
-                        <input type="time" wire:model="end_time" class="w-full border-gray-300 rounded-lg text-sm">
+                        <label for="slot-end" class="field-label">Selesai</label>
+                        <input id="slot-end" type="time" wire:model="end_time" class="field tabular-nums">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold uppercase mb-1">Urutan</label>
-                        <input type="number" wire:model="sort_order" class="w-full border-gray-300 rounded-lg text-sm">
+                        <label for="slot-order" class="field-label">Urutan</label>
+                        <input id="slot-order" type="number" wire:model="sort_order" class="field tabular-nums">
                     </div>
                 </div>
-                
+                @error('start_time') <span class="field-error">{{ $message }}</span> @enderror
+                @error('end_time') <span class="field-error">{{ $message }}</span> @enderror
+                @error('sort_order') <span class="field-error">{{ $message }}</span> @enderror
+
                 <div class="flex gap-2">
-                    <x-button variant="primary" type="submit">Simpan</x-button>
-                    <x-button variant="secondary" type="button" wire:click="cancelEdit">Batal</x-button>
+                    <x-button type="submit">Simpan</x-button>
+                    <x-button variant="secondary" wire:click="cancelEdit">Batal</x-button>
                 </div>
             </form>
-            @error('start_time') <p class="text-red-600 text-xs mt-2 font-bold">{{ $message }}</p> @enderror
         </x-card>
     @endif
 </div>

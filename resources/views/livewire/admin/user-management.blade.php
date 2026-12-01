@@ -1,133 +1,116 @@
 <div class="space-y-6">
-    <div class="flex justify-between items-center">
-        <div>
-            <h1 class="text-3xl font-bold font-heading text-black">Kelola Siswa (Pembeli)</h1>
-            <p class="text-sm text-gray-600 font-sans mt-1">Daftar akun siswa, status skor kredit, dan manajemen akun.</p>
-        </div>
-    </div>
+    <x-page-header title="Kelola Siswa"
+        description="Akun siswa yang bisa memesan, beserta skor kreditnya. Skor di bawah 50 ditandai merah." />
 
-    @if (session()->has('success'))
-        <div class="p-4 bg-[#E3EFE7] text-[#3B7A57] rounded-xl font-medium flex items-center gap-2">
-            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-            </svg>
-            <span>{{ session('success') }}</span>
-        </div>
-    @endif
+    <x-flash />
+    <x-flash key="error" variant="danger" />
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        {{-- List Siswa --}}
-        <div class="lg:col-span-2">
-            <x-card class="p-0 overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-[#FBF3E4]">
-                        <thead class="bg-gray-50/80">
+    <div class="grid grid-cols-1 items-start gap-8 xl:grid-cols-[1fr_18rem]">
+        <section aria-labelledby="student-list-title" class="min-w-0">
+            <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+                <label for="student-search" class="sr-only">Cari siswa</label>
+                <input id="student-search" type="search" wire:model.live.debounce.300ms="search" placeholder="Cari nama, email, atau NIS" class="field sm:max-w-xs">
+                <label for="student-sort" class="sr-only">Urutkan</label>
+                <select id="student-sort" wire:model.live="sortBy" class="field sm:w-48">
+                    <option value="name">Nama (A-Z)</option>
+                    <option value="credit_score">Skor tertinggi</option>
+                    <option value="created_at">Terbaru</option>
+                </select>
+            </div>
+            <h2 id="student-list-title" class="mb-2 text-sm font-medium text-ink-faint">{{ $students->count() }} siswa</h2>
+
+            @if ($students->isEmpty())
+                <x-card variant="subtle" class="py-10 text-center">
+                    <p class="text-sm text-ink-muted">{{ $search !== '' ? 'Tidak ada siswa yang cocok dengan pencarian.' : 'Belum ada siswa yang terdaftar.' }}</p>
+                </x-card>
+            @else
+                <div class="overflow-x-auto border-y border-line">
+                    <table class="data-table">
+                        <thead>
                             <tr>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Nama / Email</th>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">NIS</th>
-                                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Skor Kredit</th>
-                                <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Aksi</th>
+                                <th>Nama</th>
+                                <th class="hidden sm:table-cell">NIS</th>
+                                <th class="text-right">Skor</th>
+                                <th><span class="sr-only">Aksi</span></th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-[#FBF3E4] bg-white">
-                            @forelse($students as $student)
-                                <tr class="hover:bg-brand-sage/5 transition-colors">
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <div class="text-sm font-semibold text-black">{{ $student->name }}</div>
-                                        <div class="text-xs text-gray-500">{{ $student->email }}</div>
+                        <tbody>
+                            @foreach ($students as $student)
+                                <tr wire:key="student-{{ $student->id }}" class="{{ $editingUserId === $student->id ? 'bg-accent-soft' : '' }}">
+                                    <td>
+                                        <div class="font-medium text-ink">{{ $student->name }}</div>
+                                        <div class="text-xs text-ink-faint">{{ $student->email }}</div>
                                     </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 tabular-nums">
-                                        {{ $student->nis ?? '-' }}
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm">
-                                        @if($student->credit_score < 50)
-                                            <x-badge variant="danger" size="sm">Skor Rendah: {{ $student->credit_score }}</x-badge>
+                                    <td class="hidden text-ink-muted tabular-nums sm:table-cell">{{ $student->nis ?? '-' }}</td>
+                                    <td class="text-right">
+                                        @if ($student->credit_score < 50)
+                                            <x-badge variant="danger">{{ $student->credit_score }}</x-badge>
                                         @else
-                                            <span class="tabular-nums font-semibold text-gray-700">{{ $student->credit_score }}</span>
+                                            <span class="font-medium text-ink tabular-nums">{{ $student->credit_score }}</span>
                                         @endif
                                     </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm space-x-2">
-                                        <x-button variant="secondary" wire:click="editUser({{ $student->id }})">
-                                            Edit
+                                    <td class="whitespace-nowrap text-right">
+                                        <x-button variant="ghost" size="sm" wire:click="editUser({{ $student->id }})">Ubah</x-button>
+                                        <x-button variant="ghost" size="sm" wire:click="resetPassword({{ $student->id }})"
+                                            wire:confirm="Reset password {{ $student->name }} menjadi 'password'?">
+                                            Reset password
                                         </x-button>
-                                        <x-button variant="danger" wire:click="resetPassword({{ $student->id }})"
-                                                  wire:confirm="Reset password siswa ini ke 'password'?">
-                                            Reset
+                                        <x-button variant="ghost" size="sm" class="hover:text-danger" wire:click="deleteUser({{ $student->id }})"
+                                            wire:confirm="Hapus akun {{ $student->name }}?">
+                                            Hapus
                                         </x-button>
                                     </td>
                                 </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="4" class="px-6 py-12 text-center text-gray-500 font-heading">
-                                        Belum ada siswa yang terdaftar.
-                                    </td>
-                                </tr>
-                            @endforelse
+                            @endforeach
                         </tbody>
                     </table>
                 </div>
-            </x-card>
-        </div>
+            @endif
+        </section>
 
-        {{-- Sidebar Form --}}
-        <div>
-            @if($editingUserId)
-                {{-- Form Edit Siswa --}}
-                <x-card class="space-y-4">
-                    <h2 class="font-heading font-bold text-lg text-black">Edit Siswa</h2>
+        <div class="order-first max-w-xl xl:order-none xl:max-w-none">
+            @if ($editingUserId)
+                <x-card>
+                    <h2 class="mb-4 font-semibold text-ink">Ubah data siswa</h2>
                     <form wire:submit="updateUser" class="space-y-4">
                         <div>
-                            <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Nama</label>
-                            <input type="text" wire:model="edit_name"
-                                   class="w-full text-sm border border-gray-300 rounded-xl px-3 py-2 font-sans focus:outline-none focus:border-[#F4782A]">
-                            @error('edit_name') <span class="text-[#A63D2F] text-xs mt-1 block">{{ $message }}</span> @enderror
+                            <label for="edit-name" class="field-label">Nama</label>
+                            <input id="edit-name" type="text" wire:model="edit_name" class="field">
+                            @error('edit_name') <span class="field-error">{{ $message }}</span> @enderror
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">NIS</label>
-                            <input type="text" wire:model="edit_nis"
-                                   class="w-full text-sm border border-gray-300 rounded-xl px-3 py-2 font-sans focus:outline-none focus:border-[#F4782A]">
-                            @error('edit_nis') <span class="text-[#A63D2F] text-xs mt-1 block">{{ $message }}</span> @enderror
+                            <label for="edit-nis" class="field-label">NIS</label>
+                            <input id="edit-nis" type="text" wire:model="edit_nis" class="field tabular-nums">
+                            @error('edit_nis') <span class="field-error">{{ $message }}</span> @enderror
                         </div>
-                        <div class="flex gap-2 pt-2">
-                            <x-button variant="primary" type="submit" class="flex-1 justify-center">
-                                Update
-                            </x-button>
-                            <x-button variant="secondary" type="button" wire:click="cancelEdit">
-                                Batal
-                            </x-button>
+                        <div class="flex gap-2">
+                            <x-button type="submit" class="flex-1">Simpan</x-button>
+                            <x-button variant="secondary" wire:click="cancelEdit">Batal</x-button>
                         </div>
                     </form>
                 </x-card>
             @else
-                {{-- Form Tambah Siswa --}}
-                <x-card class="space-y-4">
-                    <div>
-                        <h2 class="font-heading font-bold text-lg text-black">Tambah Siswa Baru</h2>
-                        <p class="text-xs text-gray-500 mt-0.5">Password default otomatis: "password"</p>
-                    </div>
+                <x-card>
+                    <h2 class="font-semibold text-ink">Siswa baru</h2>
+                    <p class="mt-0.5 text-xs text-ink-faint">Password awal: <code class="rounded bg-surface-hover px-1">password</code></p>
 
-                    <form wire:submit="createUser" class="space-y-4">
+                    <form wire:submit="createUser" class="mt-4 space-y-4">
                         <div>
-                            <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Nama Lengkap</label>
-                            <input type="text" wire:model="name"
-                                   class="w-full text-sm border border-gray-300 rounded-xl px-3 py-2 font-sans focus:outline-none focus:border-[#F4782A]">
-                            @error('name') <span class="text-[#A63D2F] text-xs mt-1 block">{{ $message }}</span> @enderror
+                            <label for="new-name" class="field-label">Nama lengkap</label>
+                            <input id="new-name" type="text" wire:model="name" class="field">
+                            @error('name') <span class="field-error">{{ $message }}</span> @enderror
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Email</label>
-                            <input type="email" wire:model="email"
-                                   class="w-full text-sm border border-gray-300 rounded-xl px-3 py-2 font-sans focus:outline-none focus:border-[#F4782A]">
-                            @error('email') <span class="text-[#A63D2F] text-xs mt-1 block">{{ $message }}</span> @enderror
+                            <label for="new-email" class="field-label">Email</label>
+                            <input id="new-email" type="email" wire:model="email" class="field">
+                            @error('email') <span class="field-error">{{ $message }}</span> @enderror
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">NIS (Opsional)</label>
-                            <input type="text" wire:model="nis"
-                                   class="w-full text-sm border border-gray-300 rounded-xl px-3 py-2 font-sans focus:outline-none focus:border-[#F4782A]">
-                            @error('nis') <span class="text-[#A63D2F] text-xs mt-1 block">{{ $message }}</span> @enderror
+                            <label for="new-nis" class="field-label">NIS <span class="font-normal text-ink-faint">(opsional)</span></label>
+                            <input id="new-nis" type="text" wire:model="nis" class="field tabular-nums">
+                            @error('nis') <span class="field-error">{{ $message }}</span> @enderror
                         </div>
-                        <x-button variant="primary" type="submit" class="w-full justify-center">
-                            Simpan Akun
-                        </x-button>
+                        <x-button type="submit" class="w-full">Tambah siswa</x-button>
                     </form>
                 </x-card>
             @endif
