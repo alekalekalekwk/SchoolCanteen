@@ -40,6 +40,33 @@ const settlePage = () => {
 document.addEventListener('livewire:navigated', settlePage);
 document.addEventListener('DOMContentLoaded', settlePage);
 
+/**
+ * Nampan di halaman depan mengambang naik-turun bergantian seperti gelombang,
+ * dan melompat kecil saat disentuh kursor.
+ */
+const startBobbing = (cards) => {
+    animate(cards, {
+        translateY: [0, -14],
+        rotate: (_, i) => [0, i % 2 === 0 ? -2 : 2],
+        delay: stagger(160),
+        duration: 1300,
+        ease: 'inOutSine',
+        alternate: true,
+        loop: true,
+    });
+
+    cards.forEach((card) => {
+        card.addEventListener('mouseenter', () => {
+            animate(card, {
+                scale: [1, 1.12, 1],
+                duration: 500,
+                ease: 'outElastic(1, .45)',
+                composition: 'blend',
+            });
+        });
+    });
+};
+
 document.addEventListener('alpine:init', () => {
     const Alpine = window.Alpine;
 
@@ -171,6 +198,11 @@ document.addEventListener('alpine:init', () => {
             delay: stagger(70),
             duration: 650,
             ease: 'outBack(1.6)',
+            onComplete: () => {
+                if (el.hasAttribute('data-bob')) {
+                    startBobbing(cards);
+                }
+            },
         });
     });
 

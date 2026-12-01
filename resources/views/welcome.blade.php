@@ -14,7 +14,7 @@
         </header>
 
         <main class="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4 pb-24 sm:px-6">
-            <div x-data x-deal class="mb-8 flex items-end gap-2" aria-hidden="true">
+            <div x-data x-deal data-bob class="mb-8 flex items-end gap-2 pt-4" aria-hidden="true">
                 <span data-deal class="h-10 w-16 rounded-lg bg-tray-tomato"></span>
                 <span data-deal class="h-14 w-12 rounded-lg bg-tray-mustard"></span>
                 <span data-deal class="h-8 w-20 rounded-lg bg-tray-teal"></span>
