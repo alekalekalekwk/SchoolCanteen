@@ -41,27 +41,32 @@ document.addEventListener('livewire:navigated', settlePage);
 document.addEventListener('DOMContentLoaded', settlePage);
 
 /**
- * Nampan di halaman depan mengambang naik-turun bergantian seperti gelombang,
- * dan melompat kecil saat disentuh kursor.
+ * Nampan di halaman depan bergerak seperti bar equalizer: tingginya naik-turun
+ * dari dasar, tiap nampan dengan tempo sendiri, dan melompat kecil saat disentuh
+ * kursor.
  */
 const startBobbing = (cards) => {
-    animate(cards, {
-        translateY: [0, -14],
-        rotate: (_, i) => [0, i % 2 === 0 ? -2 : 2],
-        delay: stagger(160),
-        duration: 1300,
-        ease: 'inOutSine',
-        alternate: true,
-        loop: true,
-    });
+    cards.forEach((card, i) => {
+        const base = card.offsetHeight;
+        const peaks = [1.9, 0.55, 1.5, 0.7, 2.1, 0.6];
+        const lows = [0.6, 1.6, 0.5, 1.8, 0.65, 1.5];
 
-    cards.forEach((card) => {
+        animate(card, {
+            height: [
+                { to: base * peaks[i % peaks.length], duration: 520 + i * 60 },
+                { to: base * lows[i % lows.length], duration: 460 + i * 50 },
+                { to: base, duration: 500 },
+            ],
+            delay: i * 90,
+            ease: 'inOutSine',
+            loop: true,
+        });
+
         card.addEventListener('mouseenter', () => {
             animate(card, {
                 scale: [1, 1.12, 1],
                 duration: 500,
                 ease: 'outElastic(1, .45)',
-                composition: 'blend',
             });
         });
     });
