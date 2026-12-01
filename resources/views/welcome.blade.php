@@ -3,9 +3,9 @@
 @endphp
 
 <x-guest-layout>
-    <div class="flex min-h-screen flex-col bg-surface-subtle">
+    <div class="flex min-h-screen flex-col border-t-4 border-sun bg-surface-subtle">
         <header class="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-5 sm:px-6">
-            <span class="text-base font-semibold tracking-tight text-ink">Kantin Kita</span>
+            <span class="inline-flex items-center gap-2 font-heading text-lg font-bold tracking-tight text-accent"><span class="h-2.5 w-2.5 rounded-full bg-sun" aria-hidden="true"></span>Kantin Kita</span>
             @if ($homeRoute)
                 <a href="{{ route($homeRoute) }}" class="text-sm font-medium text-ink-muted hover:text-ink">Buka aplikasi</a>
             @else
@@ -14,7 +14,15 @@
         </header>
 
         <main class="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4 pb-24 sm:px-6">
-            <h1 class="max-w-2xl text-4xl font-semibold tracking-tight text-ink sm:text-5xl">Pesan makanan kantin sebelum bel istirahat.</h1>
+            <div x-data x-deal class="mb-8 flex items-end gap-2" aria-hidden="true">
+                <span data-deal class="h-10 w-16 rounded-lg bg-tray-tomato"></span>
+                <span data-deal class="h-14 w-12 rounded-lg bg-tray-mustard"></span>
+                <span data-deal class="h-8 w-20 rounded-lg bg-tray-teal"></span>
+                <span data-deal class="h-12 w-14 rounded-lg bg-tray-leaf"></span>
+                <span data-deal class="h-9 w-10 rounded-lg bg-tray-plum"></span>
+                <span data-deal class="h-11 w-16 rounded-lg bg-tray-sky"></span>
+            </div>
+            <h1 class="max-w-3xl text-5xl font-bold leading-[1.05] tracking-tight text-ink sm:text-7xl">Pesan makanan kantin sebelum bel istirahat.</h1>
             <p class="mt-4 max-w-xl text-lg text-ink-muted">
                 Pilih menu dari booth kantin sekolah, tentukan jam ambil, lalu ambil pesananmu tanpa ikut antre panjang.
             </p>

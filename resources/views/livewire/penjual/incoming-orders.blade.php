@@ -25,15 +25,15 @@
     <dl class="grid grid-cols-3 divide-x divide-line border-y border-line">
         <div class="py-3 pr-3">
             <dt class="text-xs text-ink-faint">Perlu dibuat</dt>
-            <dd class="text-xl font-semibold tabular-nums {{ $pending->count() > 0 ? 'text-warning' : 'text-ink' }}">{{ $pending->count() }}</dd>
+            <dd class="figure text-2xl font-bold {{ $pending->count() > 0 ? 'text-warning' : 'text-ink' }}">{{ $pending->count() }}</dd>
         </div>
         <div class="px-3 py-3">
             <dt class="text-xs text-ink-faint">Menunggu diambil</dt>
-            <dd class="text-xl font-semibold text-ink tabular-nums">{{ $ready->count() }}</dd>
+            <dd class="figure text-2xl font-bold text-ink">{{ $ready->count() }}</dd>
         </div>
         <div class="py-3 pl-3">
             <dt class="text-xs text-ink-faint">Belum bayar</dt>
-            <dd class="text-xl font-semibold text-ink tabular-nums">{{ $orders->where('payment_status', 'belum_bayar')->count() }}</dd>
+            <dd class="figure text-2xl font-bold text-ink">{{ $orders->where('payment_status', 'belum_bayar')->count() }}</dd>
         </div>
     </dl>
 

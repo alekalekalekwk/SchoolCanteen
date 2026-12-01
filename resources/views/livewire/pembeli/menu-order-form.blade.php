@@ -4,7 +4,10 @@
         Semua booth
     </a>
 
-    <x-page-header class="mt-3" :title="$booth->name" :description="$booth->description" />
+    <div class="mt-3 flex items-center gap-4">
+        <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl font-heading text-3xl font-bold {{ $booth->tray['bg'] }} {{ $booth->tray['text'] }}" aria-hidden="true">{{ strtoupper(substr($booth->name, 0, 1)) }}</span>
+        <x-page-header class="min-w-0 flex-1" :title="$booth->name" :description="$booth->description" />
+    </div>
 
     <div class="mt-6 space-y-3">
         @error('order')
@@ -49,12 +52,12 @@
                             </div>
 
                             @unless ($soldOut)
-                                <div class="flex shrink-0 items-center rounded-md border border-line-strong" role="group" aria-label="Jumlah {{ $item->name }}">
+                                <div class="flex shrink-0 items-center rounded-md border {{ $qty > 0 ? 'border-accent/40 bg-accent-soft' : 'border-line-strong' }}" role="group" aria-label="Jumlah {{ $item->name }}">
                                     <button type="button" wire:click="$set('quantities.{{ $item->id }}', {{ max(0, $qty - 1) }})" @disabled($qty <= 0)
                                         class="flex h-9 w-9 items-center justify-center text-ink-muted hover:bg-surface-hover disabled:opacity-40" aria-label="Kurangi">
                                         <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M5 12h14" /></svg>
                                     </button>
-                                    <span class="w-8 text-center text-sm font-semibold tabular-nums {{ $qty > 0 ? 'text-ink' : 'text-ink-faint' }}" aria-live="polite">{{ $qty }}</span>
+                                    <span x-data x-bump data-value="{{ $qty }}" class="inline-block w-8 text-center text-sm font-semibold tabular-nums {{ $qty > 0 ? 'text-accent' : 'text-ink-faint' }}" aria-live="polite">{{ $qty }}</span>
                                     <button type="button" wire:click="$set('quantities.{{ $item->id }}', {{ min($item->stock_qty, $qty + 1) }})" @disabled($qty >= $item->stock_qty)
                                         class="flex h-9 w-9 items-center justify-center text-ink-muted hover:bg-surface-hover disabled:opacity-40" aria-label="Tambah">
                                         <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M12 5v14M5 12h14" /></svg>
@@ -69,7 +72,7 @@
 
         {{-- Ringkasan & jam ambil --}}
         <aside id="ringkasan" aria-labelledby="summary-title" class="lg:sticky lg:top-20">
-            <x-card>
+            <x-card class="border-t-4 {{ $booth->tray['soft'] }}">
                 @if (empty($timeSlots))
                     <p class="font-semibold text-ink">Pemesanan sudah ditutup</p>
                     <p class="mt-1 text-sm text-ink-muted">Semua jam ambil hari ini sudah lewat. Coba lagi besok.</p>
@@ -78,7 +81,7 @@
                     <div class="mt-3 grid grid-cols-2 gap-2">
                         @foreach ($timeSlots as $value => $label)
                             <button type="button" wire:click="$set('pickup_time', '{{ $value }}')" aria-pressed="{{ $pickup_time === $value ? 'true' : 'false' }}"
-                                class="rounded-md border px-3 py-2 text-sm font-medium tabular-nums transition-colors {{ $pickup_time === $value ? 'border-accent bg-accent-soft text-accent-hover' : 'border-line-strong text-ink-muted hover:bg-surface-subtle' }}">
+                                class="rounded-md border px-3 py-2 text-sm font-medium tabular-nums transition-colors {{ $pickup_time === $value ? 'border-accent bg-accent text-white' : 'border-line-strong text-ink-muted hover:border-accent/40 hover:bg-accent-soft' }}">
                                 {{ $label }}
                             </button>
                         @endforeach
@@ -105,7 +108,7 @@
 
                     <div class="mt-4 flex items-center justify-between border-t border-line pt-4">
                         <span class="text-sm text-ink-muted">Total</span>
-                        <span class="text-lg font-semibold text-ink tabular-nums">Rp {{ number_format($this->totalPrice, 0, ',', '.') }}</span>
+                        <span x-data x-count data-prefix="Rp " data-value="{{ $this->totalPrice }}" class="figure text-2xl font-bold text-ink">Rp {{ number_format($this->totalPrice, 0, ',', '.') }}</span>
                     </div>
                     <p class="mt-1 text-xs text-ink-faint">Bayar di booth saat mengambil pesanan.</p>
 
@@ -124,7 +127,7 @@
             <div class="mx-auto flex max-w-6xl items-center justify-between gap-4">
                 <div>
                     <p class="text-xs text-ink-faint">Total</p>
-                    <p class="font-semibold text-ink tabular-nums">Rp {{ number_format($this->totalPrice, 0, ',', '.') }}</p>
+                    <p x-data x-count data-prefix="Rp " data-value="{{ $this->totalPrice }}" class="figure text-lg font-bold text-ink">Rp {{ number_format($this->totalPrice, 0, ',', '.') }}</p>
                 </div>
                 <a href="#ringkasan" class="inline-flex items-center rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-white hover:bg-accent-hover">
                     Pilih jam ambil
