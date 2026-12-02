@@ -263,14 +263,13 @@ document.addEventListener('alpine:init', () => {
      * Grafik batang pendapatan per booth di halaman Rekap Penjualan.
      * Komponen ini dibuat ulang setiap kali data filter berubah.
      */
-    Alpine.data('salesChart', (labels, values) => ({
+    Alpine.data('salesChart', (labels, values, colors = []) => ({
         chart: null,
 
         init() {
             const styles = getComputedStyle(document.documentElement);
             const read = (name, fallback) => styles.getPropertyValue(name).trim() || fallback;
-            const trays = ['--color-tray-tomato', '--color-tray-teal', '--color-tray-mustard', '--color-tray-leaf', '--color-tray-plum', '--color-tray-sky']
-                .map((name) => read(name, '#8C2A35'));
+            const barColors = values.map((_, i) => read(colors[i] ?? '--color-accent', '#8C2A35'));
             const muted = read('--color-ink-muted', '#4F5752');
             const line = read('--color-line', '#E1E6DC');
             const rupiah = (value) => 'Rp ' + Number(value).toLocaleString('id-ID');
@@ -282,7 +281,7 @@ document.addEventListener('alpine:init', () => {
                     datasets: [{
                         label: 'Pendapatan',
                         data: values,
-                        backgroundColor: values.map((_, i) => trays[i % trays.length]),
+                        backgroundColor: barColors,
                         borderRadius: 6,
                         maxBarThickness: 56,
                     }],

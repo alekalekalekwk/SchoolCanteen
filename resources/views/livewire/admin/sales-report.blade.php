@@ -49,7 +49,7 @@
             <p class="border-y border-line py-6 text-sm text-ink-faint">Belum ada data untuk ditampilkan.</p>
         @else
             <div wire:key="sales-chart-{{ md5($chartLabels->toJson().$chartValues->toJson()) }}"
-                x-data="salesChart(@js($chartLabels), @js($chartValues))" class="h-64">
+                x-data="salesChart(@js($chartLabels), @js($chartValues), @js($chartColors))" class="h-64">
                 <canvas x-ref="canvas" role="img" aria-label="Grafik batang pendapatan per booth"></canvas>
             </div>
         @endif
