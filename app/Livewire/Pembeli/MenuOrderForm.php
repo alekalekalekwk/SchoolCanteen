@@ -82,7 +82,6 @@ class MenuOrderForm extends Component
             return;
         }
 
-        // Filter items with qty > 0
         $orderedItems = array_filter($this->quantities, fn ($qty) => $qty > 0);
 
         if (empty($orderedItems)) {
@@ -93,7 +92,6 @@ class MenuOrderForm extends Component
 
         try {
             DB::transaction(function () use ($orderedItems) {
-                // Re-fetch booth menu items with lock for concurrency and stock validation
                 foreach ($orderedItems as $itemId => $qty) {
                     $menuItem = MenuItem::where('id', $itemId)->lockForUpdate()->first();
 
@@ -106,7 +104,6 @@ class MenuOrderForm extends Component
                     }
                 }
 
-                // Create Order
                 $order = Order::create([
                     'buyer_id' => Auth::id(),
                     'booth_id' => $this->booth->id,

@@ -2,7 +2,6 @@
     <x-page-header title="Jadwal Ambil"
         description="Slot jam ambil pesanan. Senin dan hari biasa berjalan otomatis; jadwal darurat menggantikan keduanya saat diaktifkan." />
 
-    {{-- Status jadwal darurat --}}
     <div class="flex flex-col gap-3 rounded-lg border px-5 py-4 sm:flex-row sm:items-center sm:justify-between {{ $setting->override_active ? 'border-danger/30 bg-danger-soft' : 'border-line bg-surface-subtle' }}">
         <div>
             @if ($setting->override_active)

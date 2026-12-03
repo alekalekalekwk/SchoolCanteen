@@ -20,7 +20,6 @@
         </p>
     @endunless
 
-    {{-- Ringkasan --}}
     <dl class="grid grid-cols-3 divide-x divide-line border-y border-line">
         <div class="py-4 pr-4">
             <dt class="text-xs text-ink-faint">Omzet</dt>
@@ -39,7 +38,6 @@
         <p class="-mt-6 text-xs text-ink-faint">Omzet baru menghitung barang yang sisa stoknya sudah diisi.</p>
     @endif
 
-    {{-- Daftar barang --}}
     <section aria-labelledby="items-title" class="space-y-3">
         <h2 id="items-title" class="font-semibold text-ink">Barang</h2>
 

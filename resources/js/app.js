@@ -5,10 +5,7 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
 
 const formatNumber = (value) => Math.round(value).toLocaleString('id-ID');
 
-/**
- * Pantau atribut data-value pada elemen. Livewire mengganti atribut ini setiap
- * render ulang, jadi kita bisa menganimasikan perubahan dari nilai lama ke baru.
- */
+// Livewire mengganti data-value setiap render, jadi perubahan nilainya bisa dianimasikan.
 const watchValue = (el, onChange) => {
     let previous = Number(el.dataset.value ?? 0);
 
@@ -25,11 +22,7 @@ const watchValue = (el, onChange) => {
     return () => observer.disconnect();
 };
 
-/**
- * Penanda bahwa halaman sudah selesai dimuat. Elemen yang muncul setelah ini
- * (misalnya pesanan baru dari wire:poll) dianggap "baru datang" dan dianimasikan;
- * elemen yang sudah ada sejak halaman dibuka tidak.
- */
+// Elemen yang muncul setelah halaman dimuat (misal dari wire:poll) dianggap baru dan dianimasikan.
 let pageSettled = false;
 const settlePage = () => {
     pageSettled = false;
@@ -40,11 +33,7 @@ const settlePage = () => {
 document.addEventListener('livewire:navigated', settlePage);
 document.addEventListener('DOMContentLoaded', settlePage);
 
-/**
- * Nampan di halaman depan bergerak seperti bar equalizer: tingginya naik-turun
- * dari dasar, tiap nampan dengan tempo sendiri, dan melompat kecil saat disentuh
- * kursor.
- */
+// Nampan di halaman depan naik-turun dengan tempo masing-masing, melompat saat disentuh kursor.
 const startBobbing = (cards) => {
     cards.forEach((card, i) => {
         const base = card.offsetHeight;
@@ -75,10 +64,7 @@ const startBobbing = (cards) => {
 document.addEventListener('alpine:init', () => {
     const Alpine = window.Alpine;
 
-    /**
-     * x-arrive: pesanan yang baru masuk saat halaman sedang terbuka meluncur
-     * dari atas dan sempat bersinar oranye, supaya penjual sadar ada order baru.
-     */
+    // x-arrive: pesanan baru meluncur masuk dan bersinar oranye supaya penjual sadar.
     Alpine.directive('arrive', (el) => {
         if (!pageSettled || prefersReducedMotion()) {
             return;
@@ -99,10 +85,7 @@ document.addEventListener('alpine:init', () => {
         });
     });
 
-    /**
-     * x-pop: pesan berhasil/gagal muncul dengan sedikit pantulan, lalu ikon
-     * centangnya tergambar.
-     */
+    // x-pop: pesan berhasil/gagal muncul memantul, lalu ikonnya tergambar.
     Alpine.directive('pop', (el) => {
         if (prefersReducedMotion()) {
             return;
@@ -124,11 +107,7 @@ document.addEventListener('alpine:init', () => {
         }
     });
 
-    /**
-     * x-progress: jalur status pesanan Diproses, Siap diambil, Selesai.
-     * Isian jalur bergerak ke langkah sekarang; kalau status naik saat halaman
-     * terbuka (dari wire:poll), titik langkah barunya berdenyut.
-     */
+    // x-progress: jalur status pesanan; titik langkah baru berdenyut saat status naik.
     Alpine.directive('progress', (el, _, { cleanup }) => {
         const fill = el.querySelector('[data-progress-fill]');
         const steps = el.querySelectorAll('[data-progress-step]');
@@ -161,10 +140,7 @@ document.addEventListener('alpine:init', () => {
         cleanup(stop);
     });
 
-    /**
-     * x-saved: baris menu sempat menyala hijau saat stoknya berubah, sebagai
-     * tanda bahwa angka itu yang baru saja disimpan.
-     */
+    // x-saved: baris menu menyala hijau sebentar setelah stoknya disimpan.
     Alpine.directive('saved', (el, _, { cleanup }) => {
         const stop = watchValue(el, () => {
             if (prefersReducedMotion()) {
@@ -181,10 +157,7 @@ document.addEventListener('alpine:init', () => {
         cleanup(stop);
     });
 
-    /**
-     * x-deal: kartu booth "dibagikan" satu per satu seperti nampan di meja kantin.
-     * Satu-satunya animasi yang berjalan tanpa aksi pengguna.
-     */
+    // x-deal: kartu booth muncul satu per satu seperti nampan dibagikan.
     Alpine.directive('deal', (el) => {
         if (prefersReducedMotion()) {
             return;
@@ -211,10 +184,7 @@ document.addEventListener('alpine:init', () => {
         });
     });
 
-    /**
-     * x-count: angka bergulir dari nilai lama ke nilai baru, misalnya total harga
-     * yang berubah saat jumlah menu ditambah.
-     */
+    // x-count: angka bergulir dari nilai lama ke nilai baru.
     Alpine.directive('count', (el, _, { cleanup }) => {
         const prefix = el.dataset.prefix ?? '';
         const stop = watchValue(el, (from, to) => {
@@ -238,10 +208,7 @@ document.addEventListener('alpine:init', () => {
         cleanup(stop);
     });
 
-    /**
-     * x-bump: angka jumlah membesar sebentar saat berubah, menandai apa yang baru
-     * saja ditambah atau dikurangi.
-     */
+    // x-bump: angka jumlah membesar sebentar saat berubah.
     Alpine.directive('bump', (el, _, { cleanup }) => {
         const stop = watchValue(el, (from, to) => {
             if (prefersReducedMotion()) {
@@ -259,10 +226,7 @@ document.addEventListener('alpine:init', () => {
         cleanup(stop);
     });
 
-    /**
-     * Grafik batang pendapatan per booth di halaman Rekap Penjualan.
-     * Komponen ini dibuat ulang setiap kali data filter berubah.
-     */
+    // Grafik pendapatan per booth, dibuat ulang setiap filter berubah.
     Alpine.data('salesChart', (labels, values, colors = []) => ({
         chart: null,
 

@@ -9,11 +9,8 @@ use RuntimeException;
 abstract class TestCase extends BaseTestCase
 {
     /**
-     * Refuse to run tests against anything but the in-memory SQLite database.
-     *
-     * A cached config (php artisan optimize / config:cache) makes Laravel ignore the
-     * phpunit.xml environment, so RefreshDatabase would wipe the real MySQL database.
-     * This check runs before any database trait touches a connection.
+     * Tolak test selain di SQLite :memory:, karena config cache bisa membuat
+     * RefreshDatabase menghapus database MySQL asli.
      */
     public function createApplication(): Application
     {

@@ -6,11 +6,7 @@ use Illuminate\Support\Facades\DB;
 return new class extends Migration
 {
     /**
-     * Trigger stok: setiap baris order_items yang masuk langsung memotong
-     * stok menu_items, dan baris yang dihapus mengembalikan stoknya.
-     * Dijalankan di dalam transaksi pemesanan, jadi kalau salah satu tabel
-     * gagal, kedua tabel ikut dibatalkan.
-     *
+     * Insert order_items memotong stok menu_items, delete mengembalikannya.
      * Sintaks BEGIN ... END berlaku di SQLite dan MySQL.
      */
     public function up(): void

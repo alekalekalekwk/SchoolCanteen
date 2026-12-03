@@ -6,7 +6,6 @@
     <x-flash key="error" variant="danger" />
 
     <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_18rem]">
-        {{-- Daftar booth --}}
         <section aria-labelledby="booth-list-title" class="min-w-0">
             <h2 id="booth-list-title" class="mb-2 text-sm font-medium text-ink-faint">{{ $booths->count() }} booth</h2>
 
@@ -44,7 +43,6 @@
             @endif
         </section>
 
-        {{-- Form samping --}}
         <div class="space-y-6">
             <x-card>
                 <h2 class="mb-4 font-semibold text-ink">{{ $editingBoothId ? 'Ubah booth' : 'Booth baru' }}</h2>

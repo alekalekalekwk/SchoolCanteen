@@ -27,7 +27,6 @@
     </div>
 
     <form wire:submit="placeOrder" class="mt-4 grid grid-cols-1 items-start gap-8 {{ $orderingClosed ? '' : 'lg:grid-cols-[1fr_22rem]' }}">
-        {{-- Menu --}}
         <section aria-labelledby="menu-title">
             <h2 id="menu-title" class="mb-2 font-semibold text-ink">Menu</h2>
 
@@ -78,7 +77,6 @@
             @endif
         </section>
 
-        {{-- Ringkasan & jam ambil --}}
         <aside id="ringkasan" aria-labelledby="summary-title" class="lg:sticky lg:top-20 {{ $orderingClosed ? 'hidden' : '' }}">
             <x-card class="border-t-4 {{ $booth->tray['soft'] }}">
                 @if (empty($timeSlots))
