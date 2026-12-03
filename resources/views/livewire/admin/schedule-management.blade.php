@@ -2,7 +2,6 @@
     <x-page-header title="Jadwal Ambil"
         description="Slot jam ambil pesanan. Senin dan hari biasa berjalan otomatis; jadwal darurat menggantikan keduanya saat diaktifkan." />
 
-    {{-- Status jadwal darurat --}}
     <div class="flex flex-col gap-3 rounded-lg border px-5 py-4 sm:flex-row sm:items-center sm:justify-between {{ $setting->override_active ? 'border-danger/30 bg-danger-soft' : 'border-line bg-surface-subtle' }}">
         <div>
             @if ($setting->override_active)
@@ -33,7 +32,7 @@
                             <span class="whitespace-nowrap font-medium text-ink tabular-nums">{{ $slot->label }}</span>
                             <div class="flex shrink-0">
                                 <x-button variant="ghost" size="sm" wire:click="edit({{ $slot->id }})">Ubah</x-button>
-                                <x-button variant="ghost" size="sm" class="hover:text-danger" wire:click="delete({{ $slot->id }})"
+                                <x-button variant="danger-ghost" size="sm" wire:click="delete({{ $slot->id }})"
                                     wire:confirm="Hapus slot {{ $slot->label }}?">Hapus</x-button>
                             </div>
                         </li>

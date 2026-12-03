@@ -4,13 +4,13 @@ namespace App\Livewire\Pembeli;
 
 use App\Models\Order;
 use Illuminate\Support\Facades\Auth;
-use Livewire\Component;
 use Livewire\Attributes\Layout;
+use Livewire\Component;
 
 #[Layout('components.layouts.app')]
 class OrderHistory extends Component
 {
-    public $tab = 'diproses';
+    public $tab = 'aktif';
 
     public function render()
     {

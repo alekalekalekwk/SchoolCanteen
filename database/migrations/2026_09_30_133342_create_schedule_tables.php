@@ -27,13 +27,11 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Insert Default Seeds
         DB::table('time_slots')->insert([
-            // Jadwal Senin
             ['type' => 'senin', 'start_time' => '09:40:00', 'end_time' => '10:00:00', 'sort_order' => 1, 'created_at' => now(), 'updated_at' => now()],
             ['type' => 'senin', 'start_time' => '11:40:00', 'end_time' => '12:30:00', 'sort_order' => 2, 'created_at' => now(), 'updated_at' => now()],
             
-            // Jadwal Reguler (Selasa-Jumat)
+            // Reguler: Selasa sampai Jumat
             ['type' => 'reguler', 'start_time' => '10:10:00', 'end_time' => '10:30:00', 'sort_order' => 1, 'created_at' => now(), 'updated_at' => now()],
             ['type' => 'reguler', 'start_time' => '11:40:00', 'end_time' => '12:30:00', 'sort_order' => 2, 'created_at' => now(), 'updated_at' => now()],
         ]);

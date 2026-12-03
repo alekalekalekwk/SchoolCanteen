@@ -12,7 +12,6 @@ class DemoDataSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Admin
         User::create([
             'name' => 'Admin Kantin',
             'email' => 'admin@kantin.com',
@@ -20,7 +19,6 @@ class DemoDataSeeder extends Seeder
             'role' => 'admin',
         ]);
 
-        // 2. 3 Penjual with 1 booth and 3-5 menu items each
         $penjualData = [
             ['name' => 'Bu Siti', 'email' => 'siti@kantin.com', 'booth' => 'Warung Bu Siti', 'menus' => [
                 ['name' => 'Mie Tek Tek', 'price' => 12000, 'stock_qty' => 30],
@@ -66,7 +64,6 @@ class DemoDataSeeder extends Seeder
             }
         }
 
-        // 3. 20 Pembeli (siswa) with nis and credit_score = 100
         for ($i = 1; $i <= 20; $i++) {
             User::create([
                 'name' => 'Siswa ' . $i,

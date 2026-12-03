@@ -11,21 +11,18 @@ use Livewire\Component;
 #[Layout('components.layouts.app')]
 class UserManagement extends Component
 {
-    // Form fields
     public $name = '';
 
     public $email = '';
 
     public $nis = '';
 
-    // Edit mode
     public $editingUserId = null;
 
     public $edit_name = '';
 
     public $edit_nis = '';
 
-    // Filter & urutan
     public string $search = '';
 
     public string $sortBy = 'name';

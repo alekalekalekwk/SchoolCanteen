@@ -44,7 +44,7 @@
                 default => ucfirst((string) $role),
             };
 
-            // Back-office roles get a document-style sidebar; buyers and sellers keep a compact top bar.
+            // Admin dan kokurikuler pakai sidebar, siswa dan penjual pakai bar atas.
             $useSidebar = in_array($role, ['admin', 'kokurikuler'], true);
 
             $icons = [
@@ -100,7 +100,6 @@
                     </div>
                 </div>
 
-                {{-- Menu HP --}}
                 <div id="mobile-menu" x-show="menuOpen" x-cloak @click.outside="menuOpen = false" class="border-t border-line bg-surface px-4 pb-4 pt-2 {{ $useSidebar ? '' : 'md:hidden' }}">
                     <nav class="flex flex-col gap-0.5" aria-label="Navigasi utama">
                         @foreach ($navs as $nav)
@@ -125,7 +124,6 @@
                 </div>
             </header>
 
-            {{-- Sidebar ala Notion untuk admin dan kokurikuler (layar lebar) --}}
             @if ($useSidebar)
                 <aside class="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line bg-surface-subtle lg:flex">
                     <div class="border-t-4 border-sun px-4 pb-3 pt-5">

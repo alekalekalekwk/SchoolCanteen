@@ -1,11 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-    /*
-     * Palet diambil dari gedung SMK Wikrama: marun genteng sebagai warna utama,
-     * oranye tembok sebagai sorotan, hijau pepohonan untuk status berhasil,
-     * dan abu kehijauan lantai lapangan untuk permukaan sekunder.
-     */
+    /* Palet dari gedung SMK Wikrama: marun genteng, oranye tembok, hijau pepohonan. */
     --color-ink: #1E2320;
     --color-ink-muted: #4F5752;
     --color-ink-faint: #66706A;
@@ -57,6 +53,10 @@
         letter-spacing: -0.01em;
     }
 
+    a:focus-visible {
+        @apply rounded-sm outline-2 outline-offset-2 outline-accent;
+    }
+
     [x-cloak] {
         display: none !important;
     }
@@ -67,7 +67,6 @@
 }
 
 @layer components {
-    /* Shared look for every text input, select and textarea in the app. */
     .field {
         @apply w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-faint;
         @apply focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15;
@@ -81,7 +80,6 @@
         @apply mt-1 block text-xs font-medium text-danger;
     }
 
-    /* Notion-like table: no outer box shadow, hairline rows, muted header. */
     .data-table {
         @apply min-w-full text-sm;
     }
@@ -104,6 +102,27 @@
 
     .data-table thead th {
         @apply bg-surface-subtle;
+    }
+
+    .scrollbar-none {
+        scrollbar-width: none;
+    }
+
+    .scrollbar-none::-webkit-scrollbar {
+        display: none;
+    }
+
+    /* Tautan yang tampil sebagai tombol (unduh, navigasi), sama dengan x-button. */
+    .link-button {
+        @apply inline-flex min-h-9 items-center justify-center rounded-md px-3.5 py-2 text-sm font-medium transition-colors;
+    }
+
+    .link-button-primary {
+        @apply bg-accent text-white hover:bg-accent-hover;
+    }
+
+    .link-button-secondary {
+        @apply border border-line-strong bg-surface text-ink hover:bg-surface-subtle;
     }
 
     /* Angka besar (total, statistik) memakai font judul supaya terasa sebagai angka utama. */

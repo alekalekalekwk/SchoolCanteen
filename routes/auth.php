@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
     Route::middleware('guest')->group(function () {
-        // Register route removed per requirement
+        // Pendaftaran mandiri dimatikan, akun dibuat oleh admin.
 
         Volt::route('login', 'pages.auth.login')
             ->name('login');

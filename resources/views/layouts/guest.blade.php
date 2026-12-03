@@ -9,8 +9,12 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @livewireStyles
     </head>
     <body class="bg-surface font-sans text-ink antialiased">
         {{ $slot }}
+
+        {{-- Dimuat eksplisit supaya Alpine (dan animasi) tetap jalan di halaman tanpa komponen Livewire, seperti welcome. --}}
+        @livewireScripts
     </body>
 </html>

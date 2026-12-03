@@ -8,6 +8,6 @@
         @endif
     </div>
     @isset($actions)
-        <div class="flex shrink-0 items-end gap-2">{{ $actions }}</div>
+        <div class="flex shrink-0 items-end gap-2 max-sm:w-full">{{ $actions }}</div>
     @endisset
 </div>

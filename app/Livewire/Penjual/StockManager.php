@@ -20,7 +20,6 @@ class StockManager extends Component
 
     public array $originalStock = [];
 
-    // New Menu form fields
     public $newName = '';
 
     public $newPrice;
@@ -29,14 +28,12 @@ class StockManager extends Component
 
     public $newPhoto;
 
-    // Edit nama & harga menu
     public ?int $editingDetailsId = null;
 
     public string $editName = '';
 
     public $editPrice = '';
 
-    // Photo replace
     public $newPhotos = [];
 
     public $editingItem = null;

@@ -12,14 +12,12 @@ class KokurikulerRecord extends Component
 {
     public string $selectedDate = '';
 
-    // Form Tambah Item Baru
     public string $name = '';
 
     public string $price = '';
 
     public string $stock_initial = '';
 
-    // Form Stok Sisa per Item ID
     public array $stockRemainingInputs = [];
 
     public function mount(): void
@@ -29,7 +27,6 @@ class KokurikulerRecord extends Component
 
     public function addItem(): void
     {
-        // Hanya boleh tambah jika tanggal yang dipilih adalah hari ini
         if ($this->selectedDate !== now()->toDateString()) {
             return;
         }
@@ -56,7 +53,6 @@ class KokurikulerRecord extends Component
     {
         $item = KokurikulerItem::findOrFail($itemId);
 
-        // Hanya boleh tutup di hari jualan yang sama
         if ($item->tanggal->toDateString() !== now()->toDateString()) {
             return;
         }

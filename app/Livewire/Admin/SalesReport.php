@@ -29,17 +29,24 @@ class SalesReport extends Component
 
         $orders = Order::salesReport($this->from ?: null, $this->to ?: null, $boothId)->get();
 
-        $revenueByBooth = $orders->groupBy(fn (Order $order) => $order->booth->name ?? '-')
-            ->map(fn ($boothOrders) => $boothOrders->sum->total)
-            ->sortDesc();
+        $revenueByBooth = $orders->groupBy('booth_id')
+            ->map(fn ($boothOrders) => [
+                'label' => $boothOrders->first()->booth->name ?? '-',
+                'value' => $boothOrders->sum->total,
+                // Warna batang sama dengan warna nampan booth di halaman lain.
+                'color' => '--color-'.str_replace('bg-', '', $boothOrders->first()->booth?->tray['bg'] ?? 'bg-accent'),
+            ])
+            ->sortByDesc('value')
+            ->values();
 
         return view('livewire.admin.sales-report', [
             'orders' => $orders,
             'booths' => Booth::orderBy('name')->get(),
             'grandTotal' => $orders->sum->total,
             'paidTotal' => $orders->where('payment_status', 'sudah_bayar')->sum->total,
-            'chartLabels' => $revenueByBooth->keys()->values(),
-            'chartValues' => $revenueByBooth->values(),
+            'chartLabels' => $revenueByBooth->pluck('label'),
+            'chartValues' => $revenueByBooth->pluck('value'),
+            'chartColors' => $revenueByBooth->pluck('color'),
             'exportQuery' => array_filter(['from' => $this->from, 'to' => $this->to, 'booth' => $this->boothId]),
         ]);
     }

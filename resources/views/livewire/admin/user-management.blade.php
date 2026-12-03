@@ -1,6 +1,10 @@
 <div class="space-y-6">
     <x-page-header title="Kelola Siswa"
-        description="Akun siswa yang bisa memesan, beserta skor kreditnya. Skor di bawah 50 ditandai merah." />
+        description="Akun siswa yang bisa memesan, beserta skor kreditnya. Skor di bawah 50 ditandai merah.">
+        <x-slot:actions>
+            <a href="#siswa-baru" class="link-button link-button-primary xl:hidden">Tambah siswa</a>
+        </x-slot:actions>
+    </x-page-header>
 
     <x-flash />
     <x-flash key="error" variant="danger" />
@@ -24,7 +28,29 @@
                     <p class="text-sm text-ink-muted">{{ $search !== '' ? 'Tidak ada siswa yang cocok dengan pencarian.' : 'Belum ada siswa yang terdaftar.' }}</p>
                 </x-card>
             @else
-                <div class="overflow-x-auto border-y border-line">
+                {{-- Daftar untuk HP --}}
+                <ul class="divide-y divide-line border-y border-line sm:hidden">
+                    @foreach ($students as $student)
+                        <li wire:key="student-m-{{ $student->id }}" class="py-3 {{ $editingUserId === $student->id ? 'bg-accent-soft' : '' }}">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <p class="truncate font-medium text-ink">{{ $student->name }}</p>
+                                    <p class="truncate text-xs text-ink-faint">{{ $student->email }} · NIS {{ $student->nis ?? '-' }}</p>
+                                </div>
+                                <x-badge :variant="$student->credit_score < 50 ? 'danger' : 'neutral'">Skor {{ $student->credit_score }}</x-badge>
+                            </div>
+                            <div class="mt-2 flex flex-wrap gap-1">
+                                <x-button variant="secondary" size="sm" wire:click="editUser({{ $student->id }})" x-on:click="document.getElementById('siswa-baru').scrollIntoView({ behavior: 'smooth' })">Ubah</x-button>
+                                <x-button variant="ghost" size="sm" wire:click="resetPassword({{ $student->id }})"
+                                    wire:confirm="Reset password {{ $student->name }} menjadi 'password'?">Reset password</x-button>
+                                <x-button variant="danger-ghost" size="sm" wire:click="deleteUser({{ $student->id }})"
+                                    wire:confirm="Hapus akun {{ $student->name }}?">Hapus</x-button>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+
+                <div class="hidden overflow-x-auto border-y border-line sm:block">
                     <table class="data-table">
                         <thead>
                             <tr>
@@ -55,7 +81,7 @@
                                             wire:confirm="Reset password {{ $student->name }} menjadi 'password'?">
                                             Reset password
                                         </x-button>
-                                        <x-button variant="ghost" size="sm" class="hover:text-danger" wire:click="deleteUser({{ $student->id }})"
+                                        <x-button variant="danger-ghost" size="sm" wire:click="deleteUser({{ $student->id }})"
                                             wire:confirm="Hapus akun {{ $student->name }}?">
                                             Hapus
                                         </x-button>
@@ -68,7 +94,7 @@
             @endif
         </section>
 
-        <div class="order-first max-w-xl xl:order-none xl:max-w-none">
+        <div id="siswa-baru" class="max-w-xl scroll-mt-20 xl:max-w-none">
             @if ($editingUserId)
                 <x-card>
                     <h2 class="mb-4 font-semibold text-ink">Ubah data siswa</h2>

@@ -11,19 +11,16 @@ use Livewire\Component;
 #[Layout('components.layouts.app')]
 class BoothManagement extends Component
 {
-    // Booth form
     public $name = '';
 
     public $description = '';
 
     public $owner_id = '';
 
-    // New Seller form
     public $seller_name = '';
 
     public $seller_email = '';
 
-    // Edit mode
     public $editingBoothId = null;
 
     public function render()

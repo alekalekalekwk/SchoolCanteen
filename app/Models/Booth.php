@@ -11,8 +11,7 @@ class Booth extends Model
     protected $fillable = ['name', 'description', 'owner_id'];
 
     /**
-     * Warna nampan booth, dipilih tetap berdasarkan id supaya booth yang sama
-     * selalu tampil dengan warna yang sama di semua halaman.
+     * Warna nampan tetap per booth (dari id), sama di semua halaman.
      *
      * @return array{bg: string, text: string, soft: string}
      */

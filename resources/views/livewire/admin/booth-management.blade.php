@@ -6,7 +6,6 @@
     <x-flash key="error" variant="danger" />
 
     <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_18rem]">
-        {{-- Daftar booth --}}
         <section aria-labelledby="booth-list-title" class="min-w-0">
             <h2 id="booth-list-title" class="mb-2 text-sm font-medium text-ink-faint">{{ $booths->count() }} booth</h2>
 
@@ -19,11 +18,13 @@
                     @foreach ($booths as $booth)
                         <li wire:key="booth-{{ $booth->id }}"
                             class="flex items-center gap-4 py-3 {{ $editingBoothId === $booth->id ? '-mx-3 rounded-md bg-accent-soft px-3' : '' }}">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg font-heading text-lg font-bold {{ $booth->tray['bg'] }} {{ $booth->tray['text'] }}" aria-hidden="true">{{ strtoupper(substr($booth->name, 0, 1)) }}</span>
                             <div class="min-w-0 flex-1">
                                 <p class="font-medium text-ink">{{ $booth->name }}</p>
                                 <p class="truncate text-sm text-ink-faint">{{ $booth->description ?: 'Tanpa deskripsi' }}</p>
+                                <p class="truncate text-xs text-ink-faint xl:hidden">Pemilik: {{ $booth->owner->name ?? 'belum ada' }}</p>
                             </div>
-                            <div class="hidden min-w-0 text-right sm:block">
+                            <div class="hidden min-w-0 text-right xl:block">
                                 @if ($booth->owner)
                                     <p class="text-sm text-ink">{{ $booth->owner->name }}</p>
                                     <p class="truncate text-xs text-ink-faint">{{ $booth->owner->email }}</p>
@@ -33,7 +34,7 @@
                             </div>
                             <div class="flex shrink-0 gap-1">
                                 <x-button variant="ghost" size="sm" wire:click="editBooth({{ $booth->id }})">Ubah</x-button>
-                                <x-button variant="ghost" size="sm" class="hover:text-danger" wire:click="deleteBooth({{ $booth->id }})"
+                                <x-button variant="danger-ghost" size="sm" wire:click="deleteBooth({{ $booth->id }})"
                                     wire:confirm="Hapus booth {{ $booth->name }} beserta semua menunya?">Hapus</x-button>
                             </div>
                         </li>
@@ -42,7 +43,6 @@
             @endif
         </section>
 
-        {{-- Form samping --}}
         <div class="space-y-6">
             <x-card>
                 <h2 class="mb-4 font-semibold text-ink">{{ $editingBoothId ? 'Ubah booth' : 'Booth baru' }}</h2>
