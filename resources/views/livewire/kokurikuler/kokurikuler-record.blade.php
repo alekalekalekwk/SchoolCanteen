@@ -98,7 +98,6 @@
         @endif
     </section>
 
-    {{-- Form tambah barang, hanya untuk hari ini --}}
     @if ($isToday)
         <section aria-labelledby="add-item-title">
             <x-card variant="subtle">

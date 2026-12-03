@@ -11,31 +11,18 @@ use Maatwebsite\Excel\Concerns\WithMapping;
 
 class SalesExport implements FromCollection, ShouldAutoSize, WithHeadings, WithMapping
 {
-    /**
-     * @param  Collection<int, Order>  $orders
-     */
     public function __construct(private Collection $orders) {}
 
-    /**
-     * @return Collection<int, Order>
-     */
     public function collection(): Collection
     {
         return $this->orders;
     }
 
-    /**
-     * @return array<int, string>
-     */
     public function headings(): array
     {
         return ['No. Order', 'Tanggal', 'Jam Ambil', 'Booth', 'Pembeli', 'NIS', 'Menu', 'Total (Rp)', 'Status', 'Pembayaran'];
     }
 
-    /**
-     * @param  Order  $order
-     * @return array<int, string|int>
-     */
     public function map($order): array
     {
         return [

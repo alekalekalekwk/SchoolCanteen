@@ -35,9 +35,6 @@ class SalesExportController extends Controller
         return Excel::download(new SalesExport($orders), $this->fileName('xlsx'));
     }
 
-    /**
-     * @return array{0: Collection<int, Order>, 1: array{from: ?string, to: ?string, booth: ?string}}
-     */
     private function filteredOrders(Request $request): array
     {
         $validated = $request->validate([

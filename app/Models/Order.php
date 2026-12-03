@@ -26,9 +26,6 @@ class Order extends Model
         return $this->hasMany(OrderItem::class);
     }
 
-    /**
-     * Filter rekap penjualan: rentang tanggal dan booth (semuanya opsional).
-     */
     public function scopeSalesReport(Builder $query, ?string $from = null, ?string $to = null, ?int $boothId = null): Builder
     {
         return $query

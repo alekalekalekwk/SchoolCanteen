@@ -6,7 +6,6 @@
     <x-flash key="message" />
     <x-flash key="error" variant="danger" />
 
-    {{-- Notifikasi singkat setelah stok atau foto disimpan --}}
     <div x-show="notice" x-cloak x-transition.opacity role="status"
          class="fixed inset-x-4 bottom-4 z-40 mx-auto max-w-sm rounded-md bg-ink px-4 py-3 text-sm text-white shadow-lg sm:inset-x-auto sm:right-6"
          x-text="notice"></div>

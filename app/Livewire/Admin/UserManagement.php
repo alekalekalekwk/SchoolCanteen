@@ -129,7 +129,6 @@ class UserManagement extends Component
     {
         abort_unless(auth()->user()?->role === 'admin', 403);
 
-        // Hanya akun siswa yang boleh direset dari halaman ini.
         $user = User::where('role', 'pembeli')->findOrFail($userId);
         $user->update([
             'password' => Hash::make('password'),

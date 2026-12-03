@@ -1,7 +1,6 @@
 @import "tailwindcss";
 
 @theme {
-    /* Palet dari gedung SMK Wikrama: marun genteng, oranye tembok, hijau pepohonan. */
     --color-ink: #1E2320;
     --color-ink-muted: #4F5752;
     --color-ink-faint: #66706A;
@@ -11,17 +10,14 @@
     --color-line: #E1E6DC;
     --color-line-strong: #C9D0C3;
 
-    /* Marun genteng. Teks putih di atasnya 9:1. */
     --color-accent: #8C2A35;
     --color-accent-hover: #73212B;
     --color-accent-soft: #F7E7E9;
 
-    /* Oranye tembok. Selalu dipasangkan dengan teks sun-ink, bukan putih. */
     --color-sun: #F2A03D;
     --color-sun-soft: #FDF0DC;
     --color-sun-ink: #5E3604;
 
-    /* Pasangan latar + teks status, semua teks lolos AA di atas latarnya. */
     --color-success-soft: #E2F1E7;
     --color-success: #24663F;
     --color-warning-soft: #FCEFD6;
@@ -31,7 +27,6 @@
     --color-info-soft: #E2EDF7;
     --color-info: #245C85;
 
-    /* Warna nampan kantin: tiap booth dapat satu, dipakai untuk mengenali booth. */
     --color-tray-tomato: #E0533B;
     --color-tray-teal: #1C8784;
     --color-tray-mustard: #E3B23C;
@@ -112,7 +107,6 @@
         display: none;
     }
 
-    /* Tautan yang tampil sebagai tombol (unduh, navigasi), sama dengan x-button. */
     .link-button {
         @apply inline-flex min-h-9 items-center justify-center rounded-md px-3.5 py-2 text-sm font-medium transition-colors;
     }
@@ -125,7 +119,6 @@
         @apply border border-line-strong bg-surface text-ink hover:bg-surface-subtle;
     }
 
-    /* Angka besar (total, statistik) memakai font judul supaya terasa sebagai angka utama. */
     .figure {
         font-family: var(--font-heading);
         font-variant-numeric: tabular-nums;

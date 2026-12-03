@@ -6,9 +6,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Add the kokurikuler role and prepare orders for walk-in (POS) sales.
-     */
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
@@ -21,9 +18,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         // Revert the role enum first: it fails while kokurikuler users still exist,

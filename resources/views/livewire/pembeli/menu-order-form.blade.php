@@ -127,7 +127,6 @@
         </aside>
     </form>
 
-    {{-- Bar total di HP supaya tidak perlu gulir untuk melihat total --}}
     @if (! empty($timeSlots) && $this->totalPrice > 0)
         <div class="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface px-4 py-3 lg:hidden">
             <div class="mx-auto flex max-w-6xl items-center justify-between gap-4">

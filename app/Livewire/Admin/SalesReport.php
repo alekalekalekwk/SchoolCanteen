@@ -33,7 +33,6 @@ class SalesReport extends Component
             ->map(fn ($boothOrders) => [
                 'label' => $boothOrders->first()->booth->name ?? '-',
                 'value' => $boothOrders->sum->total,
-                // Warna batang sama dengan warna nampan booth di halaman lain.
                 'color' => '--color-'.str_replace('bg-', '', $boothOrders->first()->booth?->tray['bg'] ?? 'bg-accent'),
             ])
             ->sortByDesc('value')

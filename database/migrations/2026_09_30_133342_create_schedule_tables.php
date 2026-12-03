@@ -7,9 +7,6 @@ use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('time_slots', function (Blueprint $table) {
@@ -31,7 +28,6 @@ return new class extends Migration
             ['type' => 'senin', 'start_time' => '09:40:00', 'end_time' => '10:00:00', 'sort_order' => 1, 'created_at' => now(), 'updated_at' => now()],
             ['type' => 'senin', 'start_time' => '11:40:00', 'end_time' => '12:30:00', 'sort_order' => 2, 'created_at' => now(), 'updated_at' => now()],
             
-            // Reguler: Selasa sampai Jumat
             ['type' => 'reguler', 'start_time' => '10:10:00', 'end_time' => '10:30:00', 'sort_order' => 1, 'created_at' => now(), 'updated_at' => now()],
             ['type' => 'reguler', 'start_time' => '11:40:00', 'end_time' => '12:30:00', 'sort_order' => 2, 'created_at' => now(), 'updated_at' => now()],
         ]);
@@ -41,9 +37,6 @@ return new class extends Migration
         ]);
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('schedule_settings');

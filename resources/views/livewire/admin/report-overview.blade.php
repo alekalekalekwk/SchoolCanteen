@@ -24,7 +24,6 @@
             <p class="text-sm text-ink-muted">Belum ada laporan pelanggaran.</p>
         </x-card>
     @else
-        {{-- Tabel untuk layar lebar --}}
         <div class="hidden overflow-x-auto border-y border-line md:block">
             <table class="data-table">
                 <thead>
@@ -74,7 +73,6 @@
             </table>
         </div>
 
-        {{-- Daftar untuk HP --}}
         <ul class="divide-y divide-line border-y border-line md:hidden">
             @foreach ($reports as $report)
                 <li wire:key="report-m-{{ $report->id }}" class="space-y-2 py-4">

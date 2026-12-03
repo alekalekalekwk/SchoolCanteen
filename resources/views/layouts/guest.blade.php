@@ -14,7 +14,6 @@
     <body class="bg-surface font-sans text-ink antialiased">
         {{ $slot }}
 
-        {{-- Dimuat eksplisit supaya Alpine (dan animasi) tetap jalan di halaman tanpa komponen Livewire, seperti welcome. --}}
         @livewireScripts
     </body>
 </html>

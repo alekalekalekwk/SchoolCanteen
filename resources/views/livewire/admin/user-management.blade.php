@@ -28,7 +28,6 @@
                     <p class="text-sm text-ink-muted">{{ $search !== '' ? 'Tidak ada siswa yang cocok dengan pencarian.' : 'Belum ada siswa yang terdaftar.' }}</p>
                 </x-card>
             @else
-                {{-- Daftar untuk HP --}}
                 <ul class="divide-y divide-line border-y border-line sm:hidden">
                     @foreach ($students as $student)
                         <li wire:key="student-m-{{ $student->id }}" class="py-3 {{ $editingUserId === $student->id ? 'bg-accent-soft' : '' }}">

@@ -10,11 +10,6 @@ class Booth extends Model
 {
     protected $fillable = ['name', 'description', 'owner_id'];
 
-    /**
-     * Warna nampan tetap per booth (dari id), sama di semua halaman.
-     *
-     * @return array{bg: string, text: string, soft: string}
-     */
     public function getTrayAttribute(): array
     {
         $trays = [
