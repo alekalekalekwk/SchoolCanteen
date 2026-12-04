@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -15,6 +16,9 @@ use Livewire\WithFileUploads;
 class StockManager extends Component
 {
     use WithFileUploads;
+
+    #[Url]
+    public string $tab = 'stok';
 
     public array $stock = [];
 
@@ -34,9 +38,7 @@ class StockManager extends Component
 
     public $editPrice = '';
 
-    public $newPhotos = [];
-
-    public $editingItem = null;
+    public $editPhoto;
 
     public function mount()
     {
@@ -82,27 +84,6 @@ class StockManager extends Component
         $this->dispatch('notify', message: 'Stok berhasil diperbarui.');
     }
 
-    public function replacePhoto(int $menuItemId)
-    {
-        $this->validate([
-            "newPhotos.$menuItemId" => 'required|image|max:2048',
-        ]);
-
-        $item = MenuItem::findOrFail($menuItemId);
-        $this->authorize('update', $item);
-
-        if ($item->photo && Storage::disk('public')->exists($item->photo)) {
-            Storage::disk('public')->delete($item->photo);
-        }
-
-        $path = $this->newPhotos[$menuItemId]->store('menu-photos', 'public');
-        $item->update(['photo' => $path]);
-
-        $this->newPhotos[$menuItemId] = null;
-        $this->editingItem = null;
-        $this->dispatch('notify', message: 'Foto berhasil diganti.');
-    }
-
     public function editDetails(int $menuItemId): void
     {
         $item = MenuItem::findOrFail($menuItemId);
@@ -118,14 +99,24 @@ class StockManager extends Component
         $this->validate([
             'editName' => 'required|string|max:255',
             'editPrice' => 'required|integer|min:0',
+            'editPhoto' => 'nullable|image|max:2048',
         ]);
 
         $item = MenuItem::findOrFail($this->editingDetailsId);
         $this->authorize('update', $item);
 
+        $photoPath = $item->photo;
+        if ($this->editPhoto) {
+            if ($item->photo && Storage::disk('public')->exists($item->photo)) {
+                Storage::disk('public')->delete($item->photo);
+            }
+            $photoPath = $this->editPhoto->store('menu-photos', 'public');
+        }
+
         $item->update([
             'name' => $this->editName,
             'price' => (int) $this->editPrice,
+            'photo' => $photoPath,
         ]);
 
         $this->cancelDetails();
@@ -134,7 +125,7 @@ class StockManager extends Component
 
     public function cancelDetails(): void
     {
-        $this->reset(['editingDetailsId', 'editName', 'editPrice']);
+        $this->reset(['editingDetailsId', 'editName', 'editPrice', 'editPhoto']);
     }
 
     public function deleteMenuItem(int $menuItemId): void
@@ -190,10 +181,18 @@ class StockManager extends Component
 
     public function render()
     {
-        $items = MenuItem::whereHas('booth', fn ($q) => $q->where('owner_id', Auth::id()))->with('booth')->get();
+        $items = MenuItem::whereHas('booth', fn ($q) => $q->where('owner_id', Auth::id()))
+            ->orderBy('name')
+            ->get();
+
+        if (! in_array($this->tab, ['stok', 'menu'], true)) {
+            $this->tab = 'stok';
+        }
 
         return view('livewire.penjual.stock-manager', [
             'items' => $items,
+            'soldOutCount' => $items->where('stock_qty', '<=', 0)->count(),
+            'lowStockCount' => $items->whereBetween('stock_qty', [1, 5])->count(),
         ]);
     }
 }

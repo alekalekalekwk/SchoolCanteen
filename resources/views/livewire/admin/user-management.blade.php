@@ -139,6 +139,40 @@
                     </form>
                 </x-card>
             @endif
+
+            <x-card variant="subtle" class="mt-6" id="import-siswa">
+                <h2 class="font-semibold text-ink">Import dari Excel</h2>
+                <p class="mt-0.5 text-xs text-ink-faint">Satu baris satu siswa, kolom <code class="rounded bg-surface-hover px-1">nama</code>, <code class="rounded bg-surface-hover px-1">email</code>, <code class="rounded bg-surface-hover px-1">nis</code>. Password awal semuanya <code class="rounded bg-surface-hover px-1">password</code>.</p>
+                <button type="button" wire:click="downloadTemplate" class="mt-2 text-xs font-medium text-accent hover:underline">Unduh template</button>
+
+                <form wire:submit="importStudents" class="mt-4 space-y-3">
+                    <div>
+                        <label for="import-file" class="field-label">File (.xlsx, .xls, .csv)</label>
+                        <input id="import-file" type="file" wire:model="importFile" accept=".xlsx,.xls,.csv"
+                            class="w-full text-sm text-ink-muted file:mr-3 file:rounded-md file:border file:border-line-strong file:bg-surface file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-ink hover:file:bg-surface-hover">
+                        @error('importFile') <span class="field-error">{{ $message }}</span> @enderror
+                    </div>
+                    <x-button variant="secondary" type="submit" class="w-full" wire:loading.attr="disabled" wire:target="importFile,importStudents">
+                        <span wire:loading.remove wire:target="importStudents">Import siswa</span>
+                        <span wire:loading wire:target="importStudents">Mengimpor...</span>
+                    </x-button>
+                </form>
+
+                @if ($importResult)
+                    <div class="mt-4 border-t border-line pt-4 text-sm" role="status">
+                        <p class="font-medium {{ $importResult['created'] > 0 ? 'text-success' : 'text-ink' }}">{{ $importResult['created'] }} siswa ditambahkan.</p>
+                        @if (count($importResult['skipped']) > 0)
+                            <p class="mt-1 text-ink-muted">{{ count($importResult['skipped']) }} baris dilewati:</p>
+                            <ul class="mt-1 max-h-40 space-y-0.5 overflow-y-auto text-xs text-ink-faint">
+                                @foreach ($importResult['skipped'] as $skip)
+                                    <li><span class="tabular-nums">Baris {{ $skip['line'] }}</span>: {{ $skip['reason'] }}</li>
+                                @endforeach
+                            </ul>
+                        @endif
+                        <button type="button" wire:click="clearImportResult" class="mt-2 text-xs text-ink-faint hover:text-ink hover:underline">Tutup</button>
+                    </div>
+                @endif
+            </x-card>
         </div>
     </div>
 </div>

@@ -2,15 +2,21 @@
 
 namespace App\Livewire\Admin;
 
+use App\Exports\StudentTemplateExport;
+use App\Imports\StudentsImport;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Livewire\WithFileUploads;
+use Maatwebsite\Excel\Facades\Excel;
 
 #[Layout('components.layouts.app')]
 class UserManagement extends Component
 {
+    use WithFileUploads;
+
     public $name = '';
 
     public $email = '';
@@ -26,6 +32,10 @@ class UserManagement extends Component
     public string $search = '';
 
     public string $sortBy = 'name';
+
+    public $importFile;
+
+    public ?array $importResult = null;
 
     public function render()
     {
@@ -135,5 +145,35 @@ class UserManagement extends Component
         ]);
 
         session()->flash('success', "Password siswa {$user->name} berhasil direset ke 'password'.");
+    }
+
+    public function importStudents()
+    {
+        abort_unless(auth()->user()?->role === 'admin', 403);
+
+        $this->validate([
+            'importFile' => 'required|file|mimes:xlsx,xls,csv|max:5120',
+        ], [], ['importFile' => 'file Excel']);
+
+        $import = new StudentsImport;
+        Excel::import($import, $this->importFile);
+
+        $this->importResult = [
+            'created' => $import->created,
+            'skipped' => $import->skipped,
+        ];
+        $this->reset('importFile');
+    }
+
+    public function downloadTemplate()
+    {
+        abort_unless(auth()->user()?->role === 'admin', 403);
+
+        return Excel::download(new StudentTemplateExport, 'template-import-siswa.xlsx');
+    }
+
+    public function clearImportResult(): void
+    {
+        $this->importResult = null;
     }
 }

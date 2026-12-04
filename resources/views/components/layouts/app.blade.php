@@ -21,7 +21,7 @@
                 ],
                 'penjual' => [
                     ['route' => 'penjual.orders', 'label' => 'Order Masuk', 'icon' => 'inbox'],
-                    ['route' => 'penjual.stock', 'label' => 'Kelola Stok', 'icon' => 'box'],
+                    ['route' => 'penjual.stock', 'label' => 'Menu & Stok', 'icon' => 'box'],
                 ],
                 'admin' => [
                     ['route' => 'admin.dashboard', 'label' => 'Laporan', 'icon' => 'flag'],
